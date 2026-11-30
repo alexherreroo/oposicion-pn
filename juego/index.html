@@ -28,6 +28,7 @@
     <div class="row"><span>Vehículo</span><div class="bar"><i id="h-car" class="b"></i></div></div>
     <div class="row"><span>Ciudadanía</span><div class="bar"><i id="h-repc" class="c"></i></div><em id="h-repc-n"></em></div>
     <div class="row"><span>Mandos</span><div class="bar"><i id="h-repm" class="c"></i></div><em id="h-repm-n"></em></div>
+    <div class="row meta"><span id="h-obj"></span></div>
     <div class="row meta"><span id="h-time"></span><span id="h-speed"></span><span id="siren-ind">SIRENA</span></div>
   </div>
   <div id="calls"></div>
@@ -47,10 +48,10 @@
     <div class="units">
       <button id="btn-z" class="unit ready"><b>Patrulla Z</b><span>Seguridad Ciudadana</span><i>JUGABLE</i></button>
       <button id="btn-uip" class="unit ready"><b>UIP</b><span>Antidisturbios</span><i>JUGABLE</i></button>
-      <button class="unit" disabled><b>GEO</b><span>Operaciones especiales</span><i>Fase 3</i></button>
+      <button id="btn-geo" class="unit ready"><b>GEO</b><span>Operaciones especiales</span><i>JUGABLE</i></button>
     </div>
     <h3>Modo Historia</h3>
-    <div class="units"><button class="unit wide1" disabled><b>Campaña</b><span>De agente a mando</span><i>Fase 4</i></button></div>
+    <div class="units"><button id="btn-story-new" class="unit ready"><b>Nueva historia</b><span>De agente a especialista</span><i>3 misiones</i></button><button id="btn-story-cont" class="unit ready hidden"><b>Continuar</b><span id="m-story"></span><i>CONTINUAR</i></button></div>
     <div class="menu-foot">
       <button id="btn-help" class="ghost">Controles</button>
       <button id="btn-reset" class="ghost">Borrar carrera</button>
@@ -108,16 +109,63 @@
     <div class="rank"><b>UIP · Sede institucional</b><small id="u-time"></small></div>
     <div class="row"><span>Tensión</span><div class="bar"><i id="u-tens" class="r"></i></div></div>
     <div class="row"><span>Sede</span><div class="bar"><i id="u-bld" class="b"></i></div></div>
+    <div class="row"><span>Cordón</span><div class="bar"><i id="u-coh" class="g"></i></div></div>
     <div class="row meta"><span id="u-warn"></span></div>
     <div class="row meta"><span id="u-stats"></span></div>
   </div>
   <div id="u-hint"></div>
-  <div id="uip-bar">
-    <div id="u-units"></div>
-    <div id="u-orders">
-      <button data-ord="pos">POSICIÓN</button><button data-ord="adv">AVANZAR</button><button data-ord="arr">DETENER</button><button data-ord="ball">PELOTAS</button><button id="u-aviso">AVISO</button>
-    </div>
-    <div id="u-zoom"><button id="u-zin">+</button><button id="u-zout">−</button></div>
+  <div id="utbtn" class="abtns">
+    <button data-key="v" id="u-aviso">AVISO</button>
+    <button data-key="shift" id="u-shield">ESCUDO</button>
+    <button data-key="e" class="main">DETENER</button>
+    <button data-key="q">PELOTAS</button>
+    <button data-key="escape">PAUSA</button>
+  </div>
+</div>
+
+<!-- GEO -->
+<div id="geo" class="hidden">
+  <div id="geo-top" class="card">
+    <div class="rank"><b>GEO · Asalto</b><small id="g-state"></small></div>
+    <div class="row"><span>Salud</span><div class="bar"><i id="g-hp" class="g"></i></div></div>
+    <div class="row"><span>Riesgo</span><div class="bar"><i id="g-ex" class="r"></i></div></div>
+    <div class="row meta"><span id="g-host"></span></div>
+    <div class="row meta"><span id="g-ene"></span></div>
+    <div class="row meta"><span id="g-gear"></span></div>
+  </div>
+  <div id="g-hint"></div>
+  <div id="gbtn" class="abtns">
+    <button data-key="shift" data-gear="escudo" class="hidden">ESCUDO</button>
+    <button data-key="c" data-gear="camara" class="hidden">CÁMARA</button>
+    <button data-key="x" data-gear="franco" class="hidden">FRANCO</button>
+    <button data-key="f" data-gear="aturdidoras" class="hidden">ATURDIR</button>
+    <button data-key="v">VOZ</button>
+    <button data-key="q">DISPARAR</button>
+    <button data-key="e" class="main">ACCIÓN</button>
+    <button data-key="escape">PAUSA</button>
+  </div>
+</div>
+<div id="geoflash"></div>
+
+<div id="plan" class="overlay hidden">
+  <div class="panel wide">
+    <h2 id="pl-title"></h2>
+    <p id="pl-brief" class="sub" style="text-align:left"></p>
+    <canvas id="pl-map" width="360" height="260"></canvas>
+    <h3>Acceso</h3><div id="pl-entries" class="plgrid"></div>
+    <h3>Equipo <span id="pl-budget"></span></h3><div id="pl-gear" class="plgrid"></div>
+    <label class="neg"><input type="checkbox" id="pl-neg"> Negociación previa: los hostiles son más receptivos y las ejecuciones tardan más</label>
+    <button id="pl-go" class="primary">Iniciar asalto</button>
+  </div>
+</div>
+
+<div id="story" class="overlay hidden">
+  <div class="panel">
+    <small id="st-chap" class="sub"></small>
+    <h2 id="st-who"></h2>
+    <p id="st-text"></p>
+    <div id="st-opts"></div>
+    <button id="st-next" class="primary">Continuar</button>
   </div>
 </div>
 
@@ -151,6 +199,8 @@
 <script src="js/uip.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="js/render3d.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/story.js"></script>
 <script src="js/main.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
