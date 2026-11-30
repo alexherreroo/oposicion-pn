@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="g3d"></canvas>
 <canvas id="game"></canvas>
 <div id="ticker"></div>
 
@@ -55,7 +56,7 @@
       <button id="btn-reset" class="ghost">Borrar carrera</button>
     </div>
     <div id="help" class="hidden">
-      <p><b>A pie:</b> WASD o flechas · Shift correr · E subir/bajar del coche, placar o intervenir · Q voz de alto</p>
+      <p><b>A pie:</b> WASD o flechas (relativo a la cámara) · Shift correr · E subir/bajar del coche, placar o intervenir · Q voz de alto · <u>Arrastra para girar la cámara</u></p>
       <p><b>En coche:</b> W acelerar · S frenar/marcha atrás · A/D girar · Espacio freno · F sirena (mantén la sirena y la cercanía para detener a un vehículo)</p>
       <p><b>UIP:</b> toca una sección (1-4) y elige orden: POSICIÓN, AVANZAR, DETENER o PELOTAS, y toca el mapa. AVISO = megafonía (3 avisos). Arrastra para mover la cámara. Teclas: Z X C B V, +/-.</p>
       <p><b>Intervención:</b> elige la respuesta <u>proporcional</u>: presencia → verbal → reducción → defensa → arma de fuego (solo ante amenaza letal).</p>
@@ -148,6 +149,8 @@
 <script src="js/entities.js"></script>
 <script src="js/encounter.js"></script>
 <script src="js/uip.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="js/render3d.js"></script>
 <script src="js/main.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>

@@ -8,9 +8,9 @@ Juego de simulación táctica en 2D cenital con estética *blueprint* (plano té
 |---|---|
 | Plataforma | Navegador (HTML5 + JS + Canvas), PC y móvil/táctil |
 | Alcance | Juego completo con **Modo Historia** y **Modo Libre** (mundo abierto) |
-| Vista | 2D cenital (top-down) |
-| Estilo | Minimalista tipo plano técnico / blueprint |
-| Arte y sonido | Todo generado por código (formas vectoriales + audio sintetizado). Cero assets externos |
+| Vista | 3D en tercera persona (Patrulla) y cámara táctica elevada (UIP). Se conserva el 2D como respaldo si el dispositivo no admite WebGL |
+| Estilo | Bajo polígono nocturno con tonos azules (antes: plano técnico). Cielo y niebla azul marino, ventanas iluminadas |
+| Arte y sonido | Todo generado por código (modelos de bajo polígono con cajas + audio sintetizado). Cero assets externos. Única dependencia: Three.js r149 incluida en `vendor/` |
 | Realismo | Simulador táctico estricto: protocolos y proporcionalidad evaluados |
 | Uso de la fuerza | Escalera de respuesta (presencia → verbal → reducción → defensa → arma de fuego) con evaluación |
 | Puntuación | Reputación doble: **Ciudadanía** y **Mandos** |
@@ -76,6 +76,7 @@ Principios de referencia (LO 2/1986, art. 5.2.c): **congruencia, oportunidad y p
 | 2 | Modo Libre UIP: 4 secciones, multitud con escalada, cordones, avisos por megafonía, pelotas de goma, detenciones, dilemas | ✅ Primera versión (una operación: protección de una sede). Pendiente: más escenarios, material (humo, vehículos), desalojo por fases |
 | 3 | Modo Libre GEO: planificación, breaching, rehenes, francotirador | ⏳ |
 | 4 | Modo Historia: guion, personajes, misiones encadenadas y dilemas | ⏳ |
+| 3D | Paso a 3D con Three.js: ciudad con edificios, farolas y árboles, coches y personajes, cámara en tercera persona con seguimiento y giro, balizas de avisos, plaza UIP en 3D | ✅ Hecho |
 | 5 | Pulido: dificultades, accesibilidad, equilibrado, más variedad de avisos | ⏳ |
 
 ## 7. Arquitectura técnica (sin dependencias)
@@ -89,6 +90,8 @@ juego/
   js/entities.js    Vehículos, tráfico, peatones, persecuciones
   js/encounter.js   Sistema de intervención por turnos y evaluación
   js/uip.js         Modo Libre UIP (multitudes, secciones, órdenes)
+  js/render3d.js    Capa 3D (Three.js): ciudad, modelos, cámaras y plaza UIP
+  vendor/three.min.js  Three.js r149 (MIT), incluido para jugar sin conexión
   js/main.js        Bucle, avisos de Central, HUD, render y menús
   docs/GDD.md       Este documento
 ```
@@ -102,3 +105,11 @@ juego/
 - **Dilemas:** familias con niños en el flanco (escoltar o mantener el cordón) y portavoz que pide leer un comunicado (negociar o denegar). El juego no da la razón a nadie: cada opción tiene coste y beneficio.
 - **Evaluación:** heridos propios y ajenos, detenciones justificadas/injustificadas, desproporciones, integridad de la sede y avisos previos. Informe final con rango S-D, XP y reputación.
 - **Controles:** toque o clic para seleccionar y ordenar; arrastrar para mover la cámara; teclas 1-4, Z/X/C/B, V y +/-.
+
+## 9. Capa 3D y jugabilidad
+
+- **Arquitectura:** la lógica sigue en 2D (x, y) y `render3d.js` la proyecta a 3D (x -> X, y -> Z, 1 px = 0.1 m). Así los modos y las reglas no cambian.
+- **Rendimiento:** geometría fusionada por zonas (pocos dibujos), sin sombras dinámicas, niebla, resolución limitada a 1.5x y objetos lejanos ocultos.
+- **Cámara de patrulla:** tercera persona que sigue al agente o al coche, con giro libre arrastrando, efecto de velocidad y sacudida en los choques.
+- **Mejoras de jugabilidad:** movimiento relativo a la cámara, dirección del coche suavizada y menos brusca a alta velocidad, balizas luminosas de los avisos (rojo urgente, ámbar media, verde baja), flecha de guía hacia el aviso seleccionado y marcadores sobre los sospechosos.
+- **UIP:** cámara táctica elevada; las órdenes se dan tocando el suelo 3D (rayo a un plano), con anillos de cohesión por sección y rango de las pelotas.

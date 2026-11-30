@@ -16,7 +16,8 @@ function updatePatrolCar(c, dt, throttle, steer, brake, perk) {
   else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 140 * dt);
   if (brake) c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 520 * dt);
   c.v = clamp(c.v, -110, vmax);
-  const turn = steer * 2.5 * clamp(Math.abs(c.v) / 110, 0, 1) * (c.v >= 0 ? 1 : -1);
+  c.st = (c.st || 0) + (steer - (c.st || 0)) * Math.min(1, 9 * dt);
+  const turn = c.st * (2.7 - 1.5 * clamp(Math.abs(c.v) / 330, 0, 1)) * clamp(Math.abs(c.v) / 80, 0, 1) * (c.v >= 0 ? 1 : -1);
   c.a += turn * dt;
   c.x += Math.cos(c.a) * c.v * dt; c.y += Math.sin(c.a) * c.v * dt;
   c.hitCd = Math.max(0, c.hitCd - dt);
@@ -29,7 +30,7 @@ function updatePatrolCar(c, dt, throttle, steer, brake, perk) {
   }
   if (hit) {
     const imp = Math.abs(c.v);
-    if (imp > 60 && c.hitCd <= 0) { c.hp = Math.max(0, c.hp - imp * 0.045); c.hitCd = 0.5; Sfx.hit(); }
+    if (imp > 60 && c.hitCd <= 0) { c.hp = Math.max(0, c.hp - imp * 0.045); c.hitCd = 0.5; Sfx.hit(); if (typeof camShake === 'function') camShake(Math.min(1, imp / 180)); }
     c.v *= -0.25;
   }
 }

@@ -21,7 +21,7 @@ const UIP = {
       excess: 0, disp: 0, waves: [false, false, false], dil: [false, false], choices: [], pen: 0, bonus: 0, over: false, famAdv: 0,
     };
     this.order = 'pos'; this.sel = 0; this.S.units.forEach((u) => this.layout(u));
-    this.cam.z = clamp(VW / 1560, 0.45, 1); this.cam.x = 750; this.cam.y = 520;
+    this.cam.z = clamp(VW / 1560, 0.45, 1); this.cam.x = 750; this.cam.y = 500;
     this.buildUi(); this.setOrder('pos');
     G.msg('Operación UIP: protege la sede. Avisa antes de actuar y responde de forma proporcional.', 'ok');
   },
@@ -69,7 +69,7 @@ const UIP = {
 
   /* ---------- Entrada (toque / ratón) ---------- */
   initInput() {
-    const toWorld = (sx, sy) => ({ x: (sx - VW / 2) / this.cam.z + this.cam.x, y: (sy - (VH - this.BAR) / 2) / this.cam.z + this.cam.y });
+    const toWorld = (sx, sy) => (R3D.on ? R3D.pickGround(sx, sy) : { x: (sx - VW / 2) / this.cam.z + this.cam.x, y: (sy - (VH - this.BAR) / 2) / this.cam.z + this.cam.y });
     cv.addEventListener('pointerdown', (e) => {
       if (G.scene !== 'uip' || G.mode !== 'uip') return;
       this.drag = { x: e.clientX, y: e.clientY, cx: this.cam.x, cy: this.cam.y, moved: false, id: e.pointerId };
@@ -78,7 +78,7 @@ const UIP = {
     cv.addEventListener('pointermove', (e) => {
       const d = this.drag; if (!d || d.id !== e.pointerId) return;
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
-      if (d.moved || Math.hypot(dx, dy) > 10) { d.moved = true; this.cam.x = clamp(d.cx - dx / this.cam.z, 150, 1350); this.cam.y = clamp(d.cy - dy / this.cam.z, -100, 900); }
+      if (d.moved || Math.hypot(dx, dy) > 10) { d.moved = true; const k = R3D.on ? R3D.panK() : { x: 1 / this.cam.z, y: 1 / this.cam.z }; this.cam.x = clamp(d.cx - dx * k.x, 150, 1350); this.cam.y = clamp(d.cy - dy * k.y, -100, 900); }
     });
     const up = (e) => {
       const d = this.drag; if (!d || d.id !== e.pointerId) return; this.drag = null;
