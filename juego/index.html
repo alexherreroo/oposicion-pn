@@ -86,6 +86,7 @@
   <div class="panel narrow">
     <h2>Pausa</h2>
     <button id="p-resume" class="primary">Continuar</button>
+    <button id="p-full" class="ghost">Pantalla completa</button>
     <button id="p-sound" class="ghost">Sonido</button>
     <button id="p-end" class="ghost">Terminar turno y ver resumen</button>
     <button id="p-menu" class="ghost">Salir al menú</button>
@@ -95,10 +96,15 @@
 <!-- Controles táctiles -->
 <div id="touch" class="hidden">
   <div id="joy"><div id="joyknob"></div></div>
+  <div id="drive">
+    <div id="steer"><button data-key="a">◀</button><button data-key="d">▶</button></div>
+    <div id="pedals"><button data-key="s" class="brake">FRENO</button><button data-key="w" class="gas">ACELERAR</button></div>
+  </div>
   <div id="tbtn">
-    <button data-key="e">E</button><button data-key="q">Q</button>
-    <button data-key="f">F</button><button data-key="shift">⇧</button>
-    <button data-key=" ">■</button><button data-key="escape">⏸</button>
+    <button data-key="q" id="t-q" class="hidden">VOZ</button>
+    <button data-key="f">SIRENA</button>
+    <button data-key="escape">PAUSA</button>
+    <button data-key="e" class="main">ACCIÓN</button>
   </div>
 </div>
 

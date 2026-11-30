@@ -42,8 +42,10 @@ function resize() {
 addEventListener('resize', resize);
 
 /* ---------- Partida ---------- */
+function goFull() { try { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !document.fullscreenElement) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* no disponible */ } }
+
 function newGame() {
-  Sfx.init();
+  Sfx.init(); goFull();
   const sp = World.spawn;
   G.car = makePatrolCar(sp.x, sp.y);
   G.p = { x: sp.x + 40, y: sp.y - 8, a: 0, hp: 100, stam: 5, inCar: false, r: 8 };
@@ -187,7 +189,7 @@ function update(dt) {
     updatePatrolCar(car, dt, 0, 0, true, perk);
     const mv = Math.hypot(ax.x, ax.y);
     const maxStam = 5 + perk;
-    const sprint = Input.down('shift') && p.stam > 0.1 && mv > 0.1;
+    const sprint = (Input.down('shift') || Math.hypot(Input.joy.x, Input.joy.y) > 0.92) && p.stam > 0.1 && mv > 0.1;
     const sp = sprint ? 192 : 125;
     p.stam = clamp(p.stam + (sprint ? -1 : 0.9) * dt, 0, maxStam);
     if (mv > 0.05) { p.a += angDiff(p.a, Math.atan2(ax.y, ax.x)) * Math.min(1, 14 * dt); p.x += ax.x * sp * dt; p.y += ax.y * sp * dt; }
@@ -326,6 +328,9 @@ function updateHud() {
     $('call-m').textContent = `${m} m · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   } else { box.classList.remove('hidden'); $('call-t').textContent = 'Sin avisos'; $('call-d').textContent = 'Patrulla libre. Central te asignará un servicio en breve.'; $('call-m').textContent = ''; }
   $('siren-ind').className = G.car.siren ? 'on' : '';
+  $('touch').classList.toggle('car', G.p.inCar);
+  const fl = c && c.npcs[0] && c.npcs[0].state === 'flee' && dist(c.npcs[0], G.p) < 280;
+  $('t-q').classList.toggle('hidden', !fl);
 }
 
 /* ---------- Menús ---------- */
@@ -367,6 +372,7 @@ function bindUi() {
   };
   $('p-resume').onclick = () => showPause(false);
   $('p-end').onclick = endShift;
+  $('p-full').onclick = goFull;
   $('p-sound').onclick = () => { Sfx.on = !Sfx.on; if (!Sfx.on) Sfx.setSiren(false); else if (G.car && G.car.siren) Sfx.setSiren(true); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); };
   $('p-menu').onclick = () => { Save.save(); toMenu(); };
   $('rep-ok').onclick = () => { $('report').classList.add('hidden'); if (G.backToMenu) toMenu(); else G.mode = 'play'; };

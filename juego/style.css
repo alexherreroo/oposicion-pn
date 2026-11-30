@@ -58,11 +58,6 @@ button.ghost:hover,.act:hover{background:#12365a}
 .rS,.rA{color:var(--green)}.rB{color:var(--blue)}.rC{color:var(--amber)}.rD{color:var(--red)}
 #rep-lines{font-size:12px;line-height:1.5;border-top:1px solid #1b4268;padding-top:8px}#rep-lines div{margin-bottom:4px}
 
-#touch{position:fixed;inset:auto 0 0 0;height:190px;z-index:10;pointer-events:none}
-#joy{position:absolute;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;border:2px solid var(--line);background:rgba(13,38,64,.55);pointer-events:auto;display:grid;place-items:center}
-#joyknob{width:54px;height:54px;border-radius:50%;background:rgba(107,183,255,.55);border:2px solid #9fd0ff}
-#tbtn{position:absolute;right:14px;bottom:18px;display:grid;grid-template-columns:repeat(3,56px);gap:8px;pointer-events:auto}
-#tbtn button{height:56px;border-radius:50%;border:2px solid var(--line);background:rgba(13,38,64,.7);color:#fff;font:700 15px ui-monospace,monospace}
 @media (max-width:760px){
   #hud-l{width:176px;font-size:10px;padding:6px 8px}#hud-l .row span{width:52px}
   #call{top:auto;bottom:210px;left:12px;width:min(260px,calc(100vw - 24px))}
@@ -77,10 +72,27 @@ button.ghost:hover,.act:hover{background:#12365a}
   #mini{width:90px;height:90px}
   #ticker{width:calc(100vw - 400px);left:50%;right:auto;transform:translateX(-50%);top:8px}.msg{font-size:11px;padding:4px 8px}
   #hint{bottom:130px}
-  #touch{height:150px}#joy{width:108px;height:108px;left:12px;bottom:12px}#joyknob{width:46px;height:46px}
-  #tbtn{grid-template-columns:repeat(3,46px);gap:6px;right:12px;bottom:12px}#tbtn button{height:46px;font-size:13px}
   .panel{padding:10px 14px}h2{font-size:15px}#enc-desc{font-size:12px}.bars{margin:4px 0}
   #enc-log{height:64px;font-size:11px;margin-bottom:6px}#enc-actions{grid-template-columns:1fr 1fr 1fr;gap:4px}.act{padding:5px 7px;font-size:10px}
   .rate{font-size:36px}#rep-lines{font-size:11px}
   .units{grid-template-columns:repeat(3,1fr)}.logo{display:none}h1{font-size:20px}
 }
+
+#touch{position:fixed;inset:auto 0 0 0;height:100%;z-index:10;pointer-events:none}
+#touch button{font:700 12px ui-monospace,monospace;color:#fff;background:rgba(13,38,64,.72);border:2px solid var(--line);pointer-events:auto;touch-action:none}
+#touch button:active{background:rgba(61,139,255,.6)}
+#joy{position:absolute;left:18px;bottom:18px;width:128px;height:128px;border-radius:50%;border:2px solid var(--line);background:rgba(13,38,64,.5);pointer-events:auto;display:grid;place-items:center}
+#joyknob{width:54px;height:54px;border-radius:50%;background:rgba(107,183,255,.55);border:2px solid #9fd0ff}
+#drive{display:none}
+#touch.car #joy{display:none}#touch.car #drive{display:block}
+#steer{position:absolute;left:14px;bottom:14px;display:flex;gap:12px}
+#steer button{width:84px;height:84px;border-radius:18px;font-size:30px}
+#pedals{position:absolute;right:14px;bottom:14px;display:flex;gap:12px}
+#pedals button{width:92px;height:84px;border-radius:18px}
+#pedals .gas{border-color:var(--green);color:var(--green)}#pedals .brake{border-color:var(--red);color:#ff9aa4}
+#tbtn{position:absolute;right:14px;bottom:14px;display:flex;gap:10px;align-items:flex-end}
+#touch.car #tbtn{bottom:108px}
+#tbtn button{width:62px;height:50px;border-radius:12px;font-size:10px}
+#tbtn .main{width:96px;height:64px;font-size:14px;border-color:var(--amber);color:var(--amber)}
+@media (max-height:520px){#touch{height:100%}#steer button{width:72px;height:72px}#pedals button{width:84px;height:72px}#touch.car #tbtn{bottom:96px}#joy{width:112px;height:112px}}
+@media (max-height:520px){#call{top:118px;left:12px;right:auto;width:168px;font-size:9px;padding:5px 7px}#call p{margin:0 0 2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
