@@ -73,9 +73,9 @@ Principios de referencia (LO 2/1986, art. 5.2.c): **congruencia, oportunidad y p
 |---|---|---|
 | 1 | Motor, ciudad abierta, Patrulla Z (libre), avisos, encuentros por turnos, persecuciones, reputación, rangos, guardado | ✅ Hecho |
 | 1b | Hasta 3 avisos simultáneos con prioridad (urgente, media, baja): el jugador decide a cuál acudir y los urgentes se agravan | ✅ Hecho |
-| 2 | Modo Libre UIP: 4 secciones, multitud con escalada, cordones, avisos por megafonía, pelotas de goma, detenciones, dilemas | ✅ Primera versión (una operación: protección de una sede). Pendiente: más escenarios, material (humo, vehículos), desalojo por fases |
-| 3 | Modo Libre GEO: planificación, breaching, rehenes, francotirador | ⏳ |
-| 4 | Modo Historia: guion, personajes, misiones encadenadas y dilemas | ⏳ |
+| 2 | Modo Libre UIP: control directo de la línea de la sección en tercera persona, multitud con escalada, avisos por megafonía, pelotas de goma, detenciones, dilemas | ✅ Segunda versión (rehecha tras la primera, con control por órdenes desde arriba que resultaba confuso). Pendiente: más escenarios y material |
+| 3 | Modo Libre GEO: planificación, breaching, rehenes, aturdidoras, cámara bajo puerta, francotirador | ✅ Primera versión (una vivienda con rehenes, distribución aleatoria). Pendiente: más inmuebles y escenarios |
+| 4 | Modo Historia: guion, personajes, misiones encadenadas y dilemas | ✅ Primera versión (prólogo + 3 capítulos + epílogo). Pendiente: más capítulos y ramas |
 | 3D | Paso a 3D con Three.js: ciudad con edificios, farolas y árboles, coches y personajes, cámara en tercera persona con seguimiento y giro, balizas de avisos, plaza UIP en 3D | ✅ Hecho |
 | 5 | Pulido: dificultades, accesibilidad, equilibrado, más variedad de avisos | ⏳ |
 
@@ -90,7 +90,9 @@ juego/
   js/entities.js    Vehículos, tráfico, peatones, persecuciones
   js/encounter.js   Sistema de intervención por turnos y evaluación
   js/uip.js         Modo Libre UIP (multitudes, secciones, órdenes)
-  js/render3d.js    Capa 3D (Three.js): ciudad, modelos, cámaras y plaza UIP
+  js/render3d.js    Capa 3D (Three.js): ciudad, modelos, cámaras, calle UIP y vivienda GEO
+  js/geo.js         Modo GEO (planificación, IA de hostiles, rehenes, equipo)
+  js/story.js       Modo Historia (guion, decisiones, enlace de misiones)
   vendor/three.min.js  Three.js r149 (MIT), incluido para jugar sin conexión
   js/main.js        Bucle, avisos de Central, HUD, render y menús
   docs/GDD.md       Este documento
@@ -113,3 +115,22 @@ juego/
 - **Cámara de patrulla:** tercera persona que sigue al agente o al coche, con giro libre arrastrando, efecto de velocidad y sacudida en los choques.
 - **Mejoras de jugabilidad:** movimiento relativo a la cámara, dirección del coche suavizada y menos brusca a alta velocidad, balizas luminosas de los avisos (rojo urgente, ámbar media, verde baja), flecha de guía hacia el aviso seleccionado y marcadores sobre los sospechosos.
 - **UIP:** cámara táctica elevada; las órdenes se dan tocando el suelo 3D (rayo a un plano), con anillos de cohesión por sección y rango de las pelotas.
+
+## 10. UIP v2: control directo
+
+La primera versión (4 secciones dirigidas desde arriba con órdenes) resultaba confusa. Ahora:
+- **Eres el jefe de la sección** y la línea de 10 agentes se forma a tu alrededor. Cámara en tercera persona detrás del cordón; arrastrar gira ligeramente la orientación de la línea.
+- **Escenario:** una calle de 22 m que desemboca en la sede. Si la línea pierde agentes, se abren huecos y la multitud se cuela.
+- **Controles:** joystick/WASD (avanzar o retroceder), AVISO (megafonía), ESCUDO (mantener: menos daño y desgaste, más lento), DETENER (a quien tienes delante, a corta distancia) y PELOTAS (al agresor señalado con el anillo rojo).
+- **Reglas:** avanzar contra la multitud sin avisos suficientes ni violencia clara cuenta como desproporción; detener o disparar a quien no agrede penaliza y enfurece; el anillo ámbar marca el objetivo de DETENER y el rojo el de PELOTAS.
+
+## 11. GEO: asalto a una vivienda
+
+- **Planificación:** plano de la vivienda, tres accesos (puerta principal cerrada, trasera con riesgo de crujir, ventana), presupuesto de equipo (escudo, aturdidoras, cargas, ariete, cámara bajo puerta, francotirador/observador) y negociación previa opcional.
+- **Ejecución:** cámara táctica elevada con niebla de guerra (los hostiles solo se ven con línea de visión o con cámara/francotirador). Hostiles que vigilan a los rehenes, un hostil que patrulla el pasillo y alertas por ruido.
+- **Reglas:** ejecutar a un rehén si la alerta se prolonga junto a su guardián; dar voz de alto antes de disparar; abatir a quien se rinde o no es amenaza inminente es injustificado y se castiga; esposar rendidos; asegurar rehenes sin hostiles activos cerca.
+- **Evaluación:** rehenes a salvo, detenciones frente a abatimientos, alerta, salud perdida y proporcionalidad.
+
+## 12. Modo Historia (primera versión)
+
+Prólogo en Ávila y tres capítulos enlazados: **Primer turno** (patrulla, 3 avisos), **La concentración** (UIP) y **Calle del Olmo** (GEO, con decisión sobre negociar primero), más un epílogo con el expediente. Las decisiones y resultados cambian los diálogos, el presupuesto de equipo del GEO (según la reputación con Mandos) y el final. Los personajes y hechos son ficticios.

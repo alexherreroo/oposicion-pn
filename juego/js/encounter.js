@@ -275,7 +275,7 @@ const Enc = {
     L.push('<i>Principios: congruencia, oportunidad y proporcionalidad (art. 5.2.c LO 2/1986).</i>');
     this.show(`${rating}`, `${score} puntos · +${xp} XP`, L);
 
-    G.endCall(c, s, hurtOut ? 'herido' : 'ok');
+    G.lastScore = score; G.endCall(c, s, hurtOut ? 'herido' : 'ok');
     document.getElementById('enc').classList.add('hidden');
   },
 

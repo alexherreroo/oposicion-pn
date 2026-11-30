@@ -30,6 +30,7 @@ const G = {
     if (s.status === 'detenido') G.msg('El detenido es trasladado a dependencias.', 'ok');
     this.calls = this.calls.filter((x) => x !== call);
     this.nextCall = Math.min(this.nextCall, rnd(6, 12));
+    if (this.story) { this.story.done++; this.story.sum += this.lastScore || 0; storyCheck(); }
     if (res === 'herido') G.p.hp = 50;
   },
 };
@@ -44,11 +45,18 @@ function resize() {
 addEventListener('resize', resize);
 
 /* ---------- Partida ---------- */
+const isTouch = () => matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+function setTouch(mode) {
+  const t = $('touch'); t.classList.remove('uipm', 'geom', 'car');
+  if (mode === null || !isTouch()) { t.classList.add('hidden'); return; }
+  t.classList.remove('hidden'); if (mode === 'uip') t.classList.add('uipm'); if (mode === 'geo') t.classList.add('geom');
+}
+
 function goFull() { try { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !document.fullscreenElement) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* no disponible */ } }
 
-function newGame() {
-  Sfx.init(); goFull(); G.scene = 'patrol'; $('uip').classList.add('hidden');
-  if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0) $('touch').classList.remove('hidden');
+function newGame(opts = {}) {
+  G.story = opts.story ? { need: opts.need || 3, done: 0, failed: 0, sum: 0 } : null; G.onClose = null;
+  Sfx.init(); goFull(); G.scene = 'patrol'; $('uip').classList.add('hidden'); setTouch('patrol');
   const sp = World.spawn;
   G.car = makePatrolCar(sp.x, sp.y);
   G.p = { x: sp.x + 40, y: sp.y - 8, a: 0, hp: 100, stam: 5, inCar: false, r: 8 };
@@ -57,8 +65,8 @@ function newGame() {
   for (let i = 0; i < 42; i++) G.traffic.push(makeTraffic());
   G.cam.x = G.p.x; G.cam.y = G.p.y; G.cam.z = 1.2;
   if (R3D.on) { R3D.reset(); R3D.yaw = -Math.PI / 2; }
-  G.mode = 'play'; G.started = true;
-  $('menu').classList.add('hidden'); $('hud').classList.remove('hidden');
+  G.mode = 'play'; G.started = true; G.backToMenu = false;
+  $('menu').classList.add('hidden'); $('story').classList.add('hidden'); $('hud').classList.remove('hidden');
   G.msg('Turno iniciado. Sube al vehículo (E) y espera avisos de Central.', 'ok');
 }
 
@@ -113,7 +121,15 @@ function expireCall(c, why) {
   if (c.car) { c.car.fleeing = false; c.car.stopped = false; c.car.vmax = rnd(95, 150); }
   G.calls = G.calls.filter((x) => x !== c);
   G.nextCall = Math.min(G.nextCall, rnd(6, 12));
+  if (G.story) { G.story.done++; G.story.failed++; storyCheck(); }
 }
+
+function storyCheck() {
+  const s = G.story; if (!s || s.done < s.need) return;
+  const res = storyRes();
+  if (G.mode === 'report') G.onClose = () => Story.missionDone('patrol', res); else setTimeout(() => { if (G.story) Story.missionDone('patrol', res); }, 1200);
+}
+function storyRes() { const s = G.story; return { avg: Math.round(s.sum / Math.max(1, s.done)), done: s.done, failed: s.failed }; }
 
 function triggerFlee(c) {
   c.fled = true;
@@ -303,8 +319,9 @@ function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (R3D.on) {
     ctx.clearRect(0, 0, VW, VH);
-    if (!G.started) { R3D.renderMenu(); return; }
+    if (!G.started || G.scene === 'plan' || G.scene === 'story') { R3D.renderMenu(); return; }
     if (G.scene === 'uip') { R3D.renderUip(); return; }
+    if (G.scene === 'geo') { R3D.renderGeo(); return; }
     R3D.renderPatrol(); drawArrows3D();
     if (G.mode === 'play') updateHint();
     drawMini();
@@ -386,6 +403,7 @@ function updateHud() {
   const s = Math.floor(G.shift), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
   $('h-time').textContent = `Turno ${mm}:${ss}`;
   $('h-speed').textContent = G.p.inCar ? Math.round(Math.abs(G.car.v) * 0.36) + ' km/h' : 'A pie';
+  $('h-obj').textContent = G.story ? `Objetivo: avisos ${G.story.done}/${G.story.need}` : '';
   const box = $('calls');
   const html = G.calls.length ? G.calls.map((c, i) => {
     const t = Math.max(0, Math.ceil(c.ttl)), mt = Math.round(dist(G.p, c) * 0.25), isSel = c === selCall();
@@ -401,7 +419,7 @@ function updateHud() {
 /* ---------- Menús ---------- */
 function showPause(v) {
   $('pause').classList.toggle('hidden', !v);
-  if (v) { G.pauseFrom = G.mode; G.mode = 'pause'; Save.save(); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); $('p-end').textContent = G.scene === 'uip' ? 'Abandonar la operación' : 'Terminar turno y ver resumen'; }
+  if (v) { G.pauseFrom = G.mode; G.mode = 'pause'; Save.save(); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); $('p-end').textContent = G.scene === 'uip' || G.scene === 'geo' ? 'Abandonar la operación' : 'Terminar turno y ver resumen'; }
   else G.mode = G.pauseFrom || 'play';
 }
 function endShift() {
@@ -420,15 +438,18 @@ function endShift() {
 }
 function toMenu() {
   G.mode = 'menu'; G.scene = 'patrol'; G.started = false; G.backToMenu = false;
-  $('uip').classList.add('hidden'); $('dilema').classList.add('hidden'); $('touch').classList.add('hidden'); document.body.classList.remove('uipmode');
+  $('uip').classList.add('hidden'); $('geo').classList.add('hidden'); $('plan').classList.add('hidden'); $('story').classList.add('hidden'); $('dilema').classList.add('hidden'); setTouch(null); document.body.classList.remove('uipmode', 'geomode'); G.story = null; G.onClose = null; confirmNew = false;
   $('menu').classList.remove('hidden'); $('hud').classList.add('hidden'); $('report').classList.add('hidden'); $('pause').classList.add('hidden');
   Sfx.setSiren(false); refreshMenu();
 }
 function refreshMenu() {
   const d = Save.data, r = Save.rankIndex();
+  $('btn-story-cont').classList.toggle('hidden', !Story.has()); $('btn-story-new').querySelector('i').textContent = Story.has() ? 'Reiniciar' : '3 misiones';
+  if (Story.has()) $('m-story').textContent = ['Prólogo', 'Prólogo', 'Capítulo 1', 'Capítulo 1', 'Capítulo 2', 'Capítulo 2', 'Capítulo 3', 'Capítulo 3', 'Capítulo 3', 'Epílogo'][Save.data.story.i] || 'Siguiente misión';
   $('m-save').textContent = `${RANGOS[r][0]} · ${d.xp} XP · Ciudadanía ${Math.round(d.repC)} · Mandos ${Math.round(d.repM)}`;
 }
 
+let confirmNew = false;
 function bindUi() {
   $('calls').addEventListener('pointerdown', (e) => { const it = e.target.closest('.citem[data-id]'); if (it) { G.sel = +it.dataset.id; updateHud(); } });
   $('btn-z').onclick = () => newGame();
@@ -438,12 +459,15 @@ function bindUi() {
     clearTimeout(armed); armed = 0; $('btn-reset').textContent = 'Borrar carrera'; Save.reset(); refreshMenu();
   };
   $('p-resume').onclick = () => showPause(false);
-  $('p-end').onclick = () => { if (G.pauseFrom === 'uip') { showPause(false); UIP.finish('Operación abandonada.', 'abort'); } else endShift(); };
+  $('p-end').onclick = () => { if (G.pauseFrom === 'uip') { showPause(false); UIP.finish('Operación abandonada.', 'abort'); } else if (G.pauseFrom === 'geo') { showPause(false); GEO.finish('Operación abandonada.', 'abort'); } else if (G.story) { showPause(false); Story.missionDone('patrol', storyRes()); } else endShift(); };
   $('btn-uip').onclick = () => UIP.start();
+  $('btn-geo').onclick = () => GEO.open();
+  $('btn-story-new').onclick = () => { if (Story.has() && !confirmNew) { confirmNew = true; $('btn-story-new').querySelector('i').textContent = 'Pulsa otra vez: se pierde el progreso'; return; } confirmNew = false; Story.start(true); };
+  $('btn-story-cont').onclick = () => Story.start(false);
   $('p-full').onclick = goFull;
   $('p-sound').onclick = () => { Sfx.on = !Sfx.on; if (!Sfx.on) Sfx.setSiren(false); else if (G.car && G.car.siren) Sfx.setSiren(true); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); };
   $('p-menu').onclick = () => { Save.save(); toMenu(); };
-  $('rep-ok').onclick = () => { $('report').classList.add('hidden'); if (G.backToMenu) toMenu(); else G.mode = 'play'; };
+  $('rep-ok').onclick = () => { $('report').classList.add('hidden'); if (G.onClose) { const f = G.onClose; G.onClose = null; f(); return; } if (G.backToMenu) toMenu(); else G.mode = 'play'; };
   $('btn-help').onclick = () => $('help').classList.toggle('hidden');
   $('help-close').onclick = () => $('help').classList.add('hidden');
 }
@@ -451,14 +475,17 @@ function bindUi() {
 /* ---------- Bucle ---------- */
 let last = 0, hudAcc = 0;
 function frame(ts) {
+  requestAnimationFrame(frame);
+  try { tick(ts); } catch (e) { console.error(e); }
+}
+function tick(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-  if ((Input.pressed('escape') || Input.pressed('p')) && (G.mode === 'play' || G.mode === 'uip' || G.mode === 'pause')) showPause(G.mode !== 'pause');
-  if (G.mode === 'play') update(dt); else if (G.mode === 'uip') UIP.update(dt);
+  if ((Input.pressed('escape') || Input.pressed('p')) && (G.mode === 'play' || G.mode === 'uip' || G.mode === 'geo' || G.mode === 'pause')) showPause(G.mode !== 'pause');
+  if (G.mode === 'play') update(dt); else if (G.mode === 'uip') UIP.update(dt); else if (G.mode === 'geo') GEO.update(dt);
   render();
   hudAcc += dt;
   if (G.started && G.scene === 'patrol' && hudAcc > 0.1) { hudAcc = 0; updateHud(); }
   Input.endFrame();
-  requestAnimationFrame(frame);
 }
 
 window.addEventListener('load', () => {
