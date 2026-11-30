@@ -60,14 +60,19 @@ const Input = {
       joy.addEventListener('pointerdown', (e) => { id = e.pointerId; joy.setPointerCapture(id); move(e); });
       joy.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
       const end = (e) => { if (e.pointerId === id) { id = null; this.joy.x = this.joy.y = 0; knob.style.transform = ''; } };
-      joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => joy.addEventListener(ev, end));
     }
     document.querySelectorAll('[data-key]').forEach((b) => {
       const k = b.dataset.key;
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.press(k); });
-      const up = () => this.release(k);
-      b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* sin captura */ } this.press(k); });
+      const up = (e) => { if (e) e.preventDefault(); this.release(k); };
+      ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave'].forEach((ev) => b.addEventListener(ev, up));
     });
+    // Evita selección de texto, menú contextual y gestos del navegador al mantener pulsado
+    ['contextmenu', 'selectstart', 'dragstart', 'gesturestart'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
+    const t = document.getElementById('touch');
+    if (t) ['touchstart', 'touchmove'].forEach((ev) => t.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+    document.addEventListener('visibilitychange', () => { this.keys = {}; this.joy.x = this.joy.y = 0; });
   },
 };
 
