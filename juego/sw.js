@@ -1,5 +1,5 @@
 // Service worker: permite jugar sin conexión. Sube la versión al cambiar archivos.
-const CACHE = 'servicio091-v1';
+const CACHE = 'servicio091-v2';
 const FILES = ['./', 'index.html', 'style.css', 'js/core.js', 'js/world.js', 'js/entities.js', 'js/encounter.js', 'js/main.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

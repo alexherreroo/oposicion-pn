@@ -131,10 +131,26 @@ function drawCar(ctx, c, t, police) {
     ctx.fillStyle = ph ? 'rgba(255,60,80,0.16)' : 'rgba(60,130,255,0.16)';
     ctx.beginPath(); ctx.arc(0, 0, 62, 0, TAU); ctx.fill();
   }
-  ctx.fillStyle = police ? '#f3f7ff' : c.color; ctx.fillRect(-w / 2, -h / 2, w, h);
-  if (police) { ctx.fillStyle = '#1d4fd8'; ctx.fillRect(-w / 2, -3, w, 6); }
-  ctx.fillStyle = 'rgba(8,24,44,0.75)'; ctx.fillRect(w * 0.08, -h / 2 + 2, w * 0.2, h - 4); ctx.fillRect(-w * 0.34, -h / 2 + 2, w * 0.16, h - 4);
+  // haz de luz delantero (indica hacia dónde mira el coche)
+  if (c.v > 5 || police) {
+    const g = ctx.createLinearGradient(w / 2, 0, w / 2 + 46, 0);
+    g.addColorStop(0, 'rgba(255,244,170,0.28)'); g.addColorStop(1, 'rgba(255,244,170,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(w / 2, -h / 2 + 1); ctx.lineTo(w / 2 + 46, -h / 2 - 12); ctx.lineTo(w / 2 + 46, h / 2 + 12); ctx.lineTo(w / 2, h / 2 - 1); ctx.closePath(); ctx.fill();
+  }
+  const body = police ? '#f3f7ff' : c.color;
+  ctx.fillStyle = body; ctx.fillRect(-w / 2, -h / 2, w, h);
+  // capó delantero y maletero trasero con distinto tono
+  ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(w * 0.3, -h / 2, w * 0.2, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(-w / 2, -h / 2, w * 0.16, h);
+  if (police) { ctx.fillStyle = '#1d4fd8'; ctx.fillRect(-w * 0.34, -3, w * 0.64, 6); }
+  // parabrisas (grande, delante) y luneta (pequeña, detrás)
+  ctx.fillStyle = 'rgba(8,24,44,0.85)';
+  ctx.beginPath(); ctx.moveTo(w * 0.1, -h / 2 + 2); ctx.lineTo(w * 0.28, -h / 2 + 4); ctx.lineTo(w * 0.28, h / 2 - 4); ctx.lineTo(w * 0.1, h / 2 - 2); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-w * 0.28, -h / 2 + 3, w * 0.1, h - 6);
   ctx.strokeStyle = '#06182b'; ctx.lineWidth = 1.5; ctx.strokeRect(-w / 2, -h / 2, w, h);
+  // faros delanteros (amarillo) y pilotos traseros (rojo)
+  ctx.fillStyle = '#fff3a0'; ctx.fillRect(w / 2 - 4, -h / 2 + 1.5, 4, 4.5); ctx.fillRect(w / 2 - 4, h / 2 - 6, 4, 4.5);
+  ctx.fillStyle = '#ff2e44'; ctx.fillRect(-w / 2, -h / 2 + 1.5, 3, 4.5); ctx.fillRect(-w / 2, h / 2 - 6, 3, 4.5);
   if (police) {
     const ph = c.siren ? Math.floor(t * 8) % 2 : -1;
     ctx.fillStyle = ph === 0 ? '#ff3d55' : '#5a2b33'; ctx.fillRect(-4, -h / 2 + 2, 6, 6);
