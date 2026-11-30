@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071727">
+<title>Servicio 091 · Policía Nacional</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-l" class="card">
+    <div class="rank"><b id="h-rank">Policía</b><small id="h-xp"></small></div>
+    <div class="row"><span>Salud</span><div class="bar"><i id="h-hp" class="g"></i></div></div>
+    <div class="row"><span>Aguante</span><div class="bar"><i id="h-stam" class="y"></i></div></div>
+    <div class="row"><span>Vehículo</span><div class="bar"><i id="h-car" class="b"></i></div></div>
+    <div class="row"><span>Ciudadanía</span><div class="bar"><i id="h-repc" class="c"></i></div><em id="h-repc-n"></em></div>
+    <div class="row"><span>Mandos</span><div class="bar"><i id="h-repm" class="c"></i></div><em id="h-repm-n"></em></div>
+    <div class="row meta"><span id="h-time"></span><span id="h-speed"></span><span id="siren-ind">SIRENA</span></div>
+  </div>
+  <div id="call" class="card hidden"><small>CENTRAL · AVISO</small><b id="call-t"></b><p id="call-d"></p><span id="call-m"></span></div>
+  <div id="ticker"></div>
+  <canvas id="mini" width="200" height="200"></canvas>
+  <div id="hint"></div>
+  <div id="keys">WASD mover · Shift correr · E interactuar · F sirena · Q voz de alto · Espacio freno · Esc pausa</div>
+</div>
+
+<!-- Menú principal -->
+<div id="menu" class="overlay">
+  <div class="panel wide">
+    <div class="logo">091</div>
+    <h1>SERVICIO 091</h1>
+    <p class="sub">Simulador táctico de la Policía Nacional · Proyecto de aprendizaje</p>
+    <div id="m-save" class="save"></div>
+    <h3>Modo Libre · Mundo abierto</h3>
+    <div class="units">
+      <button id="btn-z" class="unit ready"><b>Patrulla Z</b><span>Seguridad Ciudadana</span><i>JUGABLE</i></button>
+      <button class="unit" disabled><b>UIP</b><span>Antidisturbios</span><i>Fase 2</i></button>
+      <button class="unit" disabled><b>GEO</b><span>Operaciones especiales</span><i>Fase 3</i></button>
+    </div>
+    <h3>Modo Historia</h3>
+    <div class="units"><button class="unit wide1" disabled><b>Campaña</b><span>De agente a mando</span><i>Fase 4</i></button></div>
+    <div class="menu-foot">
+      <button id="btn-help" class="ghost">Controles</button>
+      <button id="btn-reset" class="ghost">Borrar carrera</button>
+    </div>
+    <div id="help" class="hidden">
+      <p><b>A pie:</b> WASD o flechas · Shift correr · E subir/bajar del coche, placar o intervenir · Q voz de alto</p>
+      <p><b>En coche:</b> W acelerar · S frenar/marcha atrás · A/D girar · Espacio freno · F sirena (mantén la sirena y la cercanía para detener a un vehículo)</p>
+      <p><b>Intervención:</b> elige la respuesta <u>proporcional</u>: presencia → verbal → reducción → defensa → arma de fuego (solo ante amenaza letal).</p>
+      <button id="help-close" class="ghost">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Intervención -->
+<div id="enc" class="overlay hidden">
+  <div class="panel">
+    <h2 id="enc-title"></h2>
+    <p id="enc-desc"></p>
+    <div class="bars">
+      <div><small>Tensión del sujeto</small><div class="bar"><i id="enc-tens" class="r"></i></div></div>
+      <div><small>Salud del agente</small><div class="bar"><i id="enc-hp" class="g"></i></div></div>
+    </div>
+    <div id="enc-log"></div>
+    <div id="enc-actions"></div>
+  </div>
+</div>
+
+<!-- Informe -->
+<div id="report" class="overlay hidden">
+  <div class="panel">
+    <h2>Informe de la intervención</h2>
+    <div id="rep-rating" class="rate"></div>
+    <p id="rep-sub" class="sub"></p>
+    <div id="rep-lines"></div>
+    <button id="rep-ok" class="primary">Continuar</button>
+  </div>
+</div>
+
+<!-- Pausa -->
+<div id="pause" class="overlay hidden">
+  <div class="panel narrow">
+    <h2>Pausa</h2>
+    <button id="p-resume" class="primary">Continuar</button>
+    <button id="p-sound" class="ghost">Sonido</button>
+    <button id="p-end" class="ghost">Terminar turno y ver resumen</button>
+    <button id="p-menu" class="ghost">Salir al menú</button>
+  </div>
+</div>
+
+<!-- Controles táctiles -->
+<div id="touch" class="hidden">
+  <div id="joy"><div id="joyknob"></div></div>
+  <div id="tbtn">
+    <button data-key="e">E</button><button data-key="q">Q</button>
+    <button data-key="f">F</button><button data-key="shift">⇧</button>
+    <button data-key=" ">■</button><button data-key="escape">⏸</button>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/encounter.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
