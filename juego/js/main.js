@@ -39,6 +39,7 @@ function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   VW = innerWidth; VH = innerHeight;
   cv.width = VW * DPR; cv.height = VH * DPR; cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+  if (typeof R3D !== 'undefined') R3D.resize();
 }
 addEventListener('resize', resize);
 
@@ -55,6 +56,7 @@ function newGame() {
   for (let i = 0; i < 130; i++) { const pt = World.sidewalkPoint(G.p, 0, 99999); G.peds.push(makePed(pt.x, pt.y)); }
   for (let i = 0; i < 42; i++) G.traffic.push(makeTraffic());
   G.cam.x = G.p.x; G.cam.y = G.p.y; G.cam.z = 1.2;
+  if (R3D.on) { R3D.reset(); R3D.yaw = -Math.PI / 2; }
   G.mode = 'play'; G.started = true;
   $('menu').classList.add('hidden'); $('hud').classList.remove('hidden');
   G.msg('Turno iniciado. Sube al vehículo (E) y espera avisos de Central.', 'ok');
@@ -211,7 +213,10 @@ function update(dt) {
     const sprint = (Input.down('shift') || Math.hypot(Input.joy.x, Input.joy.y) > 0.92) && p.stam > 0.1 && mv > 0.1;
     const sp = sprint ? 192 : 125;
     p.stam = clamp(p.stam + (sprint ? -1 : 0.9) * dt, 0, maxStam);
-    if (mv > 0.05) { p.a += angDiff(p.a, Math.atan2(ax.y, ax.x)) * Math.min(1, 14 * dt); p.x += ax.x * sp * dt; p.y += ax.y * sp * dt; }
+    let wx = ax.x, wy = ax.y;
+    if (R3D.on) { const fy = Math.sin(R3D.yaw), fx = Math.cos(R3D.yaw); wx = fx * -ax.y + -fy * ax.x; wy = fy * -ax.y + fx * ax.x; }
+    p.moving = mv > 0.05; if (p.moving) p.mvA = Math.atan2(wy, wx);
+    if (mv > 0.05) { p.a += angDiff(p.a, Math.atan2(wy, wx)) * Math.min(1, 14 * dt); p.x += wx * sp * dt; p.y += wy * sp * dt; }
     World.push(p, p.r);
     // el coche es sólido para el agente a pie
     const dcar = dist(p, car);
@@ -230,7 +235,7 @@ function update(dt) {
       car.x += nx * (30 - d) * 0.6; car.y += ny * (30 - d) * 0.6;
       const imp = Math.abs(car.v);
       if (car.hitCd <= 0 && imp > 40) {
-        car.hitCd = 0.6; car.hp = Math.max(0, car.hp - imp * 0.04); Sfx.hit();
+        car.hitCd = 0.6; car.hp = Math.max(0, car.hp - imp * 0.04); Sfx.hit(); camShake(0.5);
         if (c.fleeing && !c.stopped) {
           if (imp > 170) { G.addRep(-4, -5); G.msg('Maniobra peligrosa: embestida a alta velocidad.', 'bad'); }
           const fc = G.calls.find((x) => x.car === c);
@@ -269,8 +274,42 @@ function update(dt) {
 }
 
 /* ---------- Dibujo ---------- */
+function updateHint() {
+  let hint = '', nn = null, bd = 1e9;
+  for (const c of G.calls) for (const q of c.npcs) { const d = dist(q, G.p); if (d < bd && q.state !== 'down') { bd = d; nn = q; } }
+  if (nn && bd < (G.p.inCar ? 74 : 48)) hint = nn.state === 'flee' ? 'E · Placar' : 'E · Intervenir';
+  if (!hint && !G.p.inCar && dist(G.p, G.car) < 58) hint = 'E · Subir al vehículo';
+  $('hint').textContent = hint; $('hint').style.opacity = hint ? 1 : 0;
+}
+
+function drawArrows3D() {
+  const sc = selCall();
+  G.calls.forEach((c, i) => {
+    const pr = R3D.toScreen(c.x, c.y, 3);
+    let sx = pr.x, sy = pr.y;
+    const off = pr.behind || sx < 24 || sx > VW - 24 || sy < 24 || sy > VH - 24;
+    if (!off) return;
+    let dx = sx - VW / 2, dy = sy - VH / 2; if (!dx && !dy) dy = -1;
+    const a = Math.atan2(dy, dx), mg = 36;
+    const k = Math.min((VW / 2 - mg) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - mg) / Math.abs(Math.sin(a) || 1e-6));
+    const px = VW / 2 + Math.cos(a) * k, py = VH / 2 + Math.sin(a) * k, isSel = c === sc;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a);
+    ctx.fillStyle = isSel ? COL.amber : 'rgba(255,176,32,0.55)'; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -12); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#10202f'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), px - Math.cos(a) * 2, py + 4 - Math.sin(a) * 2); ctx.textAlign = 'left';
+  });
+}
+
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (R3D.on) {
+    ctx.clearRect(0, 0, VW, VH);
+    if (!G.started) { R3D.renderMenu(); return; }
+    if (G.scene === 'uip') { R3D.renderUip(); return; }
+    R3D.renderPatrol(); drawArrows3D();
+    if (G.mode === 'play') updateHint();
+    drawMini();
+    return;
+  }
   ctx.fillStyle = '#071727'; ctx.fillRect(0, 0, VW, VH);
   if (!G.started) return;
   if (G.scene === 'uip') { UIP.render(); return; }
@@ -425,6 +464,7 @@ function frame(ts) {
 window.addEventListener('load', () => {
   Save.load(); Input.init(); bindUi(); resize();
   World.build(20251130);
+  R3D.init();
   refreshMenu();
   requestAnimationFrame(frame);
 });
