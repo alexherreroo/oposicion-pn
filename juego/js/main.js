@@ -360,7 +360,11 @@ function refreshMenu() {
 
 function bindUi() {
   $('btn-z').onclick = () => newGame();
-  $('btn-reset').onclick = () => { if (confirm('¿Borrar tu carrera y reputación?')) { Save.reset(); refreshMenu(); } };
+  let armed = 0;
+  $('btn-reset').onclick = () => {
+    if (!armed) { armed = setTimeout(() => { armed = 0; $('btn-reset').textContent = 'Borrar carrera'; }, 4000); $('btn-reset').textContent = 'Pulsa otra vez para confirmar'; return; }
+    clearTimeout(armed); armed = 0; $('btn-reset').textContent = 'Borrar carrera'; Save.reset(); refreshMenu();
+  };
   $('p-resume').onclick = () => showPause(false);
   $('p-end').onclick = endShift;
   $('p-sound').onclick = () => { Sfx.on = !Sfx.on; if (!Sfx.on) Sfx.setSiren(false); else if (G.car && G.car.siren) Sfx.setSiren(true); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); };
@@ -368,7 +372,7 @@ function bindUi() {
   $('rep-ok').onclick = () => { $('report').classList.add('hidden'); if (G.backToMenu) toMenu(); else G.mode = 'play'; };
   $('btn-help').onclick = () => $('help').classList.toggle('hidden');
   $('help-close').onclick = () => $('help').classList.add('hidden');
-  if (matchMedia('(pointer:coarse)').matches) $('touch').classList.remove('hidden');
+  if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0) $('touch').classList.remove('hidden');
 }
 
 /* ---------- Bucle ---------- */
