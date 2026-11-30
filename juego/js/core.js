@@ -113,7 +113,7 @@ const Sfx = {
 const RANGOS = [['Policía', 0], ['Oficial de Policía', 300], ['Subinspector', 800], ['Inspector', 1600], ['Inspector Jefe', 3000]];
 const Save = {
   key: 'pn_servicio_v1',
-  def() { return { xp: 0, repC: 50, repM: 50, stats: { avisos: 0, detenciones: 0, identificaciones: 0, persecuciones: 0, excesos: 0, turnos: 0 } }; },
+  def() { return { xp: 0, repC: 50, repM: 50, stats: { avisos: 0, detenciones: 0, identificaciones: 0, persecuciones: 0, excesos: 0, turnos: 0, operaciones: 0 } }; },
   data: null,
   load() {
     this.data = this.def();

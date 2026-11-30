@@ -72,7 +72,8 @@ Principios de referencia (LO 2/1986, art. 5.2.c): **congruencia, oportunidad y p
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Motor, ciudad abierta, Patrulla Z (libre), avisos, encuentros por turnos, persecuciones, reputación, rangos, guardado | ✅ Hecho |
-| 2 | Modo Libre UIP: formaciones, multitud con escalada, cordones, desalojo | ⏳ |
+| 1b | Hasta 3 avisos simultáneos con prioridad (urgente, media, baja): el jugador decide a cuál acudir y los urgentes se agravan | ✅ Hecho |
+| 2 | Modo Libre UIP: 4 secciones, multitud con escalada, cordones, avisos por megafonía, pelotas de goma, detenciones, dilemas | ✅ Primera versión (una operación: protección de una sede). Pendiente: más escenarios, material (humo, vehículos), desalojo por fases |
 | 3 | Modo Libre GEO: planificación, breaching, rehenes, francotirador | ⏳ |
 | 4 | Modo Historia: guion, personajes, misiones encadenadas y dilemas | ⏳ |
 | 5 | Pulido: dificultades, accesibilidad, equilibrado, más variedad de avisos | ⏳ |
@@ -87,6 +88,17 @@ juego/
   js/world.js       Ciudad procedural (manzanas, edificios, colisiones, minimapa)
   js/entities.js    Vehículos, tráfico, peatones, persecuciones
   js/encounter.js   Sistema de intervención por turnos y evaluación
+  js/uip.js         Modo Libre UIP (multitudes, secciones, órdenes)
   js/main.js        Bucle, avisos de Central, HUD, render y menús
   docs/GDD.md       Este documento
 ```
+
+## 8. Diseño del Modo Libre UIP (primera versión)
+
+- **Escenario:** plaza con una sede institucional al sur. La concentración llega por el norte en 3 oleadas (100 personas).
+- **Multitud:** pacíficos (70 %), agitadores (20 %) y violentos (10 %). Cada persona tiene agresividad (0-100) visible por color (blanco, ámbar, rojo) que se contagia entre vecinos y sube con la presión, la provocación o el trato injusto.
+- **Secciones (4):** Cordón A y B (escudos), Intervención (detenciones) y Material (pelotas de goma, 12 de munición). Cada una tiene cohesión: se erosiona bajo presión y, si llega a 0, el cordón se rompe unos segundos.
+- **Órdenes:** Posición (L0), Aviso por megafonía (L1, 3 avisos con 10 s de espera), Avanzar (L2, exige 2 avisos o violencia clara cercana), Detener (L2, solo justificado sobre agresores) y Pelotas (L3, solo sobre un agresor identificado).
+- **Dilemas:** familias con niños en el flanco (escoltar o mantener el cordón) y portavoz que pide leer un comunicado (negociar o denegar). El juego no da la razón a nadie: cada opción tiene coste y beneficio.
+- **Evaluación:** heridos propios y ajenos, detenciones justificadas/injustificadas, desproporciones, integridad de la sede y avisos previos. Informe final con rango S-D, XP y reputación.
+- **Controles:** toque o clic para seleccionar y ordenar; arrastrar para mover la cámara; teclas 1-4, Z/X/C/B, V y +/-.

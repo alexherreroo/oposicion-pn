@@ -165,7 +165,7 @@ function drawPed(ctx, p, t, G) {
     ctx.translate(p.x, p.y); ctx.rotate(p.a);
     ctx.fillStyle = '#7e8da0'; ctx.fillRect(-9, -4, 18, 8); ctx.restore(); return;
   }
-  const isTarget = G.call && G.call.npcs.includes(p);
+  const isTarget = G.calls.some((c) => c.npcs.includes(p));
   ctx.translate(p.x, p.y);
   if (isTarget) {
     ctx.strokeStyle = p.state === 'flee' ? COL.red : COL.amber; ctx.lineWidth = 2;

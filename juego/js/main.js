@@ -6,7 +6,7 @@ const mini = $('mini'), mctx = mini.getContext('2d');
 let VW = 0, VH = 0, DPR = 1;
 
 const G = {
-  mode: 'menu', t: 0, shift: 0, p: null, car: null, peds: [], traffic: [], call: null, nextCall: 5,
+  mode: 'menu', scene: 'patrol', pauseFrom: 'play', t: 0, shift: 0, p: null, car: null, peds: [], traffic: [], calls: [], sel: null, callSeq: 0, nextCall: 5,
   cam: { x: 0, y: 0, z: 1 }, qCd: 0, tackleCd: 0, hudT: 0, started: false,
   addRep(c, m) {
     Save.data.repC = clamp(Save.data.repC + c, 0, 100);
@@ -28,7 +28,8 @@ const G = {
     }
     if (call.car) call.car.remove = true;
     if (s.status === 'detenido') G.msg('El detenido es trasladado a dependencias.', 'ok');
-    this.call = null; this.nextCall = rnd(8, 14);
+    this.calls = this.calls.filter((x) => x !== call);
+    this.nextCall = Math.min(this.nextCall, rnd(6, 12));
     if (res === 'herido') G.p.hp = 50;
   },
 };
@@ -45,11 +46,12 @@ addEventListener('resize', resize);
 function goFull() { try { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !document.fullscreenElement) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* no disponible */ } }
 
 function newGame() {
-  Sfx.init(); goFull();
+  Sfx.init(); goFull(); G.scene = 'patrol'; $('uip').classList.add('hidden');
+  if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0) $('touch').classList.remove('hidden');
   const sp = World.spawn;
   G.car = makePatrolCar(sp.x, sp.y);
   G.p = { x: sp.x + 40, y: sp.y - 8, a: 0, hp: 100, stam: 5, inCar: false, r: 8 };
-  G.peds = []; G.traffic = []; G.call = null; G.nextCall = 4; G.shift = 0; G.t = 0;
+  G.peds = []; G.traffic = []; G.calls = []; G.sel = null; G.callSeq = 0; G.nextCall = 3; G.shift = 0; G.t = 0;
   for (let i = 0; i < 130; i++) { const pt = World.sidewalkPoint(G.p, 0, 99999); G.peds.push(makePed(pt.x, pt.y)); }
   for (let i = 0; i < 42; i++) G.traffic.push(makeTraffic());
   G.cam.x = G.p.x; G.cam.y = G.p.y; G.cam.z = 1.2;
@@ -69,35 +71,46 @@ const TEXTOS = {
 };
 const TITULOS = { identidad: 'Persona sospechosa', altercado: 'Riña en la vía pública', persecucion: 'Hurto en curso', vehiculo: 'Vehículo huido' };
 
+const PRIO = { alta: { ttl: 115, rep: [-4, -8], txt: 'URGENTE' }, media: { ttl: 150, rep: [-2, -5], txt: 'MEDIA' }, baja: { ttl: 220, rep: [-1, -2], txt: 'BAJA' } };
+
 function spawnCall() {
   const r = Math.random();
-  const type = r < 0.38 ? 'identidad' : r < 0.68 ? 'altercado' : 'persecucion';
+  const type = r < 0.36 ? 'identidad' : r < 0.68 ? 'altercado' : 'persecucion';
   const veh = type === 'persecucion' && chance(0.4);
-  const call = { type, state: 'asignado', age: 0, ttl: 180, npcs: [], car: null, s: null, tail: 0, fled: false, struggle: false, x: 0, y: 0 };
+  const prio = type === 'altercado' ? 'alta' : type === 'persecucion' ? 'media' : 'baja';
+  const call = { id: ++G.callSeq, type, prio, state: 'asignado', age: 0, ttl: PRIO[prio].ttl, npcs: [], car: null, s: null, tail: 0, fled: false, struggle: false, x: 0, y: 0, escT: 0 };
   call.s = makeSuspect(type);
   call.title = TITULOS[veh ? 'vehiculo' : type];
   call.text = pick(TEXTOS[veh ? 'vehiculo' : type]);
+  const apart = (p) => G.calls.every((o) => dist(o, p) > 380);
   if (veh) {
     let car = null;
-    for (let n = 0; n < 40; n++) { car = makeTraffic(); if (dist(car, G.p) > 500 && dist(car, G.p) < 1500) break; }
+    for (let n = 0; n < 60; n++) { car = makeTraffic(); if (dist(car, G.p) > 500 && dist(car, G.p) < 1600 && apart(car)) break; }
     car.vmax = 125; call.car = car; G.traffic.push(car); call.x = car.x; call.y = car.y;
   } else {
-    const pt = World.sidewalkPoint(G.p, 500, 1500);
+    let pt = null;
+    for (let n = 0; n < 30; n++) { pt = World.sidewalkPoint(G.p, 500, 1600); if (apart(pt)) break; }
     call.x = pt.x; call.y = pt.y;
     const a = makePed(pt.x, pt.y, 'sospechoso'); a.s = call.s; a.keep = true; a.state = type === 'altercado' ? 'fight' : 'stand';
     call.npcs.push(a); G.peds.push(a);
     if (type === 'altercado') { const b = makePed(pt.x + 14, pt.y + 4, 'sospechoso'); b.s = call.s; b.keep = true; b.state = 'fight'; call.npcs.push(b); G.peds.push(b); }
   }
-  G.call = call; Sfx.radio();
-  G.msg(`CENTRAL: ${call.title}. ${call.text}`, 'radio');
+  G.calls.push(call);
+  if (!G.calls.some((x) => x.id === G.sel)) G.sel = call.id;
+  Sfx.radio();
+  G.msg(`CENTRAL [${PRIO[prio].txt}]: ${call.title}. ${call.text}`, 'radio');
 }
 
-function expireCall(why) {
-  const c = G.call; if (!c) return;
-  G.addRep(0, -4); G.msg(why, 'bad'); Sfx.bad();
+function selCall() { return G.calls.find((c) => c.id === G.sel) || G.calls[0] || null; }
+const callNo = (c) => G.calls.indexOf(c) + 1;
+
+function expireCall(c, why) {
+  const pr = PRIO[c.prio];
+  G.addRep(pr.rep[0], pr.rep[1]); G.msg(why, 'bad'); Sfx.bad();
   for (const n of c.npcs) { n.s = null; n.role = 'civil'; n.state = 'wander'; n.keep = false; n.t = 0; }
   if (c.car) { c.car.fleeing = false; c.car.stopped = false; c.car.vmax = rnd(95, 150); }
-  G.call = null; G.nextCall = rnd(8, 14);
+  G.calls = G.calls.filter((x) => x !== c);
+  G.nextCall = Math.min(G.nextCall, rnd(6, 12));
 }
 
 function triggerFlee(c) {
@@ -116,16 +129,22 @@ function stopCar(c) {
   c.npcs = [n]; G.peds.push(n);
 }
 
-function updateCall(dt) {
-  const c = G.call;
-  if (!c) { G.nextCall -= dt; if (G.nextCall <= 0) spawnCall(); return; }
-  c.age += dt; c.ttl -= dt;
-  if (c.car) { c.x = c.car.x; c.y = c.car.y; } else if (c.npcs[0]) { c.x = c.npcs[0].x; c.y = c.npcs[0].y; }
-  if (c.ttl <= 0) { expireCall(c.fled && c.npcs[0] && c.npcs[0].state === 'flee' ? 'El sospechoso ha escapado.' : 'Otra unidad ha cubierto el aviso.'); return; }
-  if (c.type === 'persecucion' && !c.fled && (dist(G.p, c) < 330 || c.age > 45)) triggerFlee(c);
-  if (c.car && c.car.fleeing && !c.car.stopped) {
-    if (G.car.siren && dist(G.car, c.car) < 100) c.tail += dt; else c.tail = Math.max(0, c.tail - dt * 0.5);
-    if (c.tail > 4) stopCar(c);
+function updateCalls(dt) {
+  G.nextCall -= dt;
+  if (G.nextCall <= 0 && G.calls.length < 3) { spawnCall(); G.nextCall = G.calls.length >= 2 ? rnd(22, 35) : rnd(9, 16); }
+  for (const c of [...G.calls]) {
+    c.age += dt; c.ttl -= dt;
+    if (c.car) { c.x = c.car.x; c.y = c.car.y; } else if (c.npcs[0]) { c.x = c.npcs[0].x; c.y = c.npcs[0].y; }
+    if (c.ttl <= 0) { expireCall(c, c.fled && c.npcs[0] && c.npcs[0].state === 'flee' ? `Aviso ${callNo(c)}: el sospechoso ha escapado.` : `Aviso ${callNo(c)}: otra unidad ha cubierto el servicio.`); continue; }
+    if (c.type === 'altercado') {
+      c.escT += dt;
+      if (c.escT > 40 && c.s.threat < 3) { c.escT = 0; c.s.threat++; c.s.tension = Math.min(95, c.s.tension + 15); G.msg(`Aviso ${callNo(c)}: la riña se agrava mientras no llega nadie.`, 'bad'); }
+    }
+    if (c.type === 'persecucion' && !c.fled && (dist(G.p, c) < 330 || c.age > 45)) triggerFlee(c);
+    if (c.car && c.car.fleeing && !c.car.stopped) {
+      if (G.car.siren && dist(G.car, c.car) < 100) c.tail += dt; else c.tail = Math.max(0, c.tail - dt * 0.5);
+      if (c.tail > 4) stopCar(c);
+    }
   }
 }
 
@@ -141,23 +160,21 @@ function exitCar() {
 }
 
 function interact() {
-  const c = G.call;
-  if (c && c.state !== 'resuelto' && c.npcs.length) {
-    let n = null, bd = 1e9;
-    for (const q of c.npcs) { const d = dist(G.p, q); if (d < bd && q.s) { bd = d; n = q; } }
-    const reach = G.p.inCar ? 74 : 48;
-    if (n && bd < reach && n.state !== 'down') {
-      if (n.state === 'flee') {
-        if (G.p.inCar) { G.msg('Baja del vehículo (reduce la velocidad y pulsa E) para placarle.', 'warn'); return; }
-        if (G.tackleCd > 0) return;
-        G.tackleCd = 1.2;
-        if (chance(0.78)) { if (G.p.inCar) exitCar(); c.struggle = true; n.state = 'stand'; Enc.start(c, n); }
-        else { G.msg('¡Se te escapa de entre las manos!', 'warn'); G.p.stam = Math.max(0, G.p.stam - 1.5); }
-        return;
-      }
-      if (G.p.inCar) { if (Math.abs(G.car.v) > 45) { G.msg('Reduce la velocidad para bajar.', 'warn'); return; } exitCar(); }
-      Enc.start(c, n); return;
+  let c = null, n = null, bd = 1e9;
+  for (const cc of G.calls) for (const q of cc.npcs) { const d = dist(G.p, q); if (d < bd && q.s && q.state !== 'down') { bd = d; n = q; c = cc; } }
+  const reach = G.p.inCar ? 74 : 48;
+  if (c && n && bd < reach) {
+    G.sel = c.id;
+    if (n.state === 'flee') {
+      if (G.p.inCar) { G.msg('Baja del vehículo (reduce la velocidad y pulsa E) para placarle.', 'warn'); return; }
+      if (G.tackleCd > 0) return;
+      G.tackleCd = 1.2;
+      if (chance(0.78)) { c.struggle = true; n.state = 'stand'; Enc.start(c, n); }
+      else { G.msg('¡Se te escapa de entre las manos!', 'warn'); G.p.stam = Math.max(0, G.p.stam - 1.5); }
+      return;
     }
+    if (G.p.inCar) { if (Math.abs(G.car.v) > 45) { G.msg('Reduce la velocidad para bajar.', 'warn'); return; } exitCar(); }
+    Enc.start(c, n); return;
   }
   if (!G.p.inCar) { if (dist(G.p, G.car) < 58) enterCar(); else G.msg('Acércate al vehículo para subir.', 'warn'); }
   else if (Math.abs(G.car.v) < 45) exitCar();
@@ -165,9 +182,10 @@ function interact() {
 }
 
 function shout() {
-  const c = G.call;
-  if (G.qCd > 0 || !c || !c.npcs[0]) return;
-  const n = c.npcs[0]; if (n.state !== 'flee' || dist(n, G.p) > 280) return;
+  if (G.qCd > 0) return;
+  let n = null, bd = 280;
+  for (const c of G.calls) { const q = c.npcs[0]; if (q && q.state === 'flee' && q.s && dist(q, G.p) < bd) { bd = dist(q, G.p); n = q; } }
+  if (!n) return;
   G.qCd = 4; Sfx.radio();
   if (Math.random() < [0.3, 0.12, 0, 0][n.s.threat]) { n.state = 'surrender'; G.msg('«¡Alto, Policía!»: el sospechoso se detiene y levanta las manos.', 'ok'); }
   else G.msg('«¡Alto, Policía!»: hace caso omiso y sigue corriendo.', 'warn');
@@ -181,6 +199,7 @@ function update(dt) {
   if (Input.pressed('f')) { car.siren = !car.siren; Sfx.setSiren(car.siren); G.msg(car.siren ? 'Sirena activada.' : 'Sirena desactivada.'); }
   if (Input.pressed('e')) interact();
   if (Input.pressed('q')) shout();
+  for (let i = 1; i <= 3; i++) if (Input.pressed(String(i)) && G.calls[i - 1]) G.sel = G.calls[i - 1].id;
 
   if (p.inCar) {
     updatePatrolCar(car, dt, -ax.y, ax.x, Input.down(' '), perk);
@@ -214,7 +233,8 @@ function update(dt) {
         car.hitCd = 0.6; car.hp = Math.max(0, car.hp - imp * 0.04); Sfx.hit();
         if (c.fleeing && !c.stopped) {
           if (imp > 170) { G.addRep(-4, -5); G.msg('Maniobra peligrosa: embestida a alta velocidad.', 'bad'); }
-          if (G.call && G.call.car === c && !c.stopped && imp > 60) { c.stopT = 1; G.call.tail += 1.5; }
+          const fc = G.calls.find((x) => x.car === c);
+          if (fc && !c.stopped && imp > 60) { c.stopT = 1; fc.tail += 1.5; }
         } else { G.addRep(-2, -1); G.msg('Colisión con un vehículo civil.', 'warn'); c.stopT = 1.5; }
       }
       car.v *= 0.6;
@@ -227,13 +247,14 @@ function update(dt) {
     if (p.inCar && Math.abs(car.v) > 70 && q.state !== 'down' && dist(q, car) < 20) {
       q.state = 'down'; q.ttl = 8; Sfx.hit();
       G.addRep(-15, -10); G.msg('¡Has atropellado a un peatón!', 'bad');
-      if (G.call && G.call.npcs.includes(q)) { for (const n of G.call.npcs) { n.s = null; n.keep = false; } G.msg('Aviso fallido por atropello.', 'bad'); G.call = null; G.nextCall = rnd(8, 14); }
+      const ac = G.calls.find((x) => x.npcs.includes(q));
+      if (ac) { for (const n of ac.npcs) { n.s = null; n.keep = false; } G.msg('Aviso fallido por atropello.', 'bad'); G.calls = G.calls.filter((x) => x !== ac); }
     }
   }
   G.peds = G.peds.filter((q) => !q.remove && !(q.state === 'down' && q.ttl <= 0));
   while (G.peds.length < 130) { const pt = World.sidewalkPoint(p, 700, 99999); G.peds.push(makePed(pt.x, pt.y)); }
 
-  updateCall(dt);
+  updateCalls(dt);
 
   // vehículo destrozado
   if (car.hp <= 0 && !G.carWreck) { G.carWreck = true; }
@@ -252,43 +273,49 @@ function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#071727'; ctx.fillRect(0, 0, VW, VH);
   if (!G.started) return;
+  if (G.scene === 'uip') { UIP.render(); return; }
   const z = G.cam.z, hw = VW / (2 * z), hh = VH / (2 * z);
   const v = { x0: G.cam.x - hw, y0: G.cam.y - hh, x1: G.cam.x + hw, y1: G.cam.y + hh };
   ctx.save();
   ctx.translate(VW / 2, VH / 2); ctx.scale(z, z); ctx.translate(-G.cam.x, -G.cam.y);
   World.draw(ctx, v);
   const vis = (e, m = 60) => e.x > v.x0 - m && e.x < v.x1 + m && e.y > v.y0 - m && e.y < v.y1 + m;
-  // marcador del aviso
-  const c = G.call;
-  if (c && c.state !== 'resuelto') {
-    const pr = 0.5 + 0.5 * Math.sin(G.t * 4);
-    ctx.strokeStyle = COL.amber; ctx.lineWidth = 3; ctx.globalAlpha = 0.5 + 0.4 * pr;
-    ctx.beginPath(); ctx.arc(c.x, c.y, 34 + pr * 14, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
-  }
+  // marcadores de los avisos (el seleccionado, más intenso)
+  const sc = selCall();
+  G.calls.forEach((c, i) => {
+    const pr = 0.5 + 0.5 * Math.sin(G.t * 4), isSel = c === sc;
+    ctx.strokeStyle = isSel ? COL.amber : 'rgba(255,176,32,0.45)'; ctx.lineWidth = isSel ? 3 : 2; ctx.globalAlpha = isSel ? 0.5 + 0.4 * pr : 0.7;
+    ctx.beginPath(); ctx.arc(c.x, c.y, 34 + (isSel ? pr * 14 : 0), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = isSel ? COL.amber : 'rgba(255,176,32,0.7)'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), c.x, c.y - 42); ctx.textAlign = 'left';
+  });
   for (const q of G.peds) if (vis(q)) drawPed(ctx, q, G.t, G);
   for (const t of G.traffic) if (vis(t)) {
     drawCar(ctx, t, G.t, false);
     if (t.fleeing) { ctx.strokeStyle = COL.red; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(t.x, t.y, 28 + Math.sin(G.t * 8) * 3, 0, TAU); ctx.stroke(); }
-    else if (c && c.car === t) { ctx.strokeStyle = COL.amber; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(t.x, t.y, 26, 0, TAU); ctx.stroke(); }
+    else if (G.calls.some((x) => x.car === t)) { ctx.strokeStyle = COL.amber; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(t.x, t.y, 26, 0, TAU); ctx.stroke(); }
   }
   drawCar(ctx, G.car, G.t, true);
   if (!G.p.inCar) drawOfficer(ctx, G.p);
   ctx.restore();
 
-  // flecha hacia el aviso fuera de pantalla
-  if (c && c.state !== 'resuelto') {
+  // flechas hacia los avisos fuera de pantalla
+  G.calls.forEach((c, i) => {
     const sx = (c.x - G.cam.x) * z + VW / 2, sy = (c.y - G.cam.y) * z + VH / 2;
     if (sx < 20 || sx > VW - 20 || sy < 20 || sy > VH - 20) {
-      const a = Math.atan2(sy - VH / 2, sx - VW / 2), m = 34;
-      const k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - m) / Math.abs(Math.sin(a) || 1e-6));
-      ctx.save(); ctx.translate(VW / 2 + Math.cos(a) * k, VH / 2 + Math.sin(a) * k); ctx.rotate(a);
-      ctx.fillStyle = COL.amber; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -12); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.restore();
+      const a = Math.atan2(sy - VH / 2, sx - VW / 2), mg = 34;
+      const k = Math.min((VW / 2 - mg) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - mg) / Math.abs(Math.sin(a) || 1e-6));
+      const isSel = c === sc, px = VW / 2 + Math.cos(a) * k, py = VH / 2 + Math.sin(a) * k;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a);
+      ctx.fillStyle = isSel ? COL.amber : 'rgba(255,176,32,0.55)'; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -12); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#10202f'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), px - Math.cos(a) * 2, py + 4 - Math.sin(a) * 2); ctx.textAlign = 'left';
     }
-  }
+  });
   // indicador E sobre objetivo cercano
   if (G.mode === 'play') {
     let hint = '';
-    if (c && c.npcs.length) { const d = Math.min(...c.npcs.map((q) => dist(q, G.p))); if (d < (G.p.inCar ? 74 : 48)) hint = c.npcs[0].state === 'flee' ? 'E · Placar' : 'E · Intervenir'; }
+    let nn = null, bd = 1e9;
+    for (const c of G.calls) for (const q of c.npcs) { const d = dist(q, G.p); if (d < bd && q.state !== 'down') { bd = d; nn = q; } }
+    if (nn && bd < (G.p.inCar ? 74 : 48)) hint = nn.state === 'flee' ? 'E · Placar' : 'E · Intervenir';
     if (!hint && !G.p.inCar && dist(G.p, G.car) < 58) hint = 'E · Subir al vehículo';
     $('hint').textContent = hint; $('hint').style.opacity = hint ? 1 : 0;
   }
@@ -299,8 +326,8 @@ function drawMini() {
   const k = World.miniK, off = World.miniOff;
   mctx.clearRect(0, 0, 200, 200); mctx.drawImage(World.mini, 0, 0);
   const X = (x) => (x + off) * k, Y = (y) => (y + off) * k;
-  const c = G.call;
-  if (c && c.state !== 'resuelto' && Math.floor(G.t * 3) % 2 === 0) { mctx.fillStyle = COL.amber; mctx.beginPath(); mctx.arc(X(c.x), Y(c.y), 5, 0, TAU); mctx.fill(); }
+  const sc = selCall();
+  for (const c of G.calls) if (c === sc ? Math.floor(G.t * 3) % 2 === 0 : true) { mctx.fillStyle = c === sc ? COL.amber : 'rgba(255,176,32,0.6)'; mctx.beginPath(); mctx.arc(X(c.x), Y(c.y), c === sc ? 5 : 3.5, 0, TAU); mctx.fill(); }
   mctx.fillStyle = '#4da3ff'; mctx.fillRect(X(G.car.x) - 2, Y(G.car.y) - 2, 4, 4);
   mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.arc(X(G.p.x), Y(G.p.y), 3, 0, TAU); mctx.fill();
   const hw = VW / (2 * G.cam.z) * k, hh = VH / (2 * G.cam.z) * k;
@@ -320,24 +347,23 @@ function updateHud() {
   const s = Math.floor(G.shift), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
   $('h-time').textContent = `Turno ${mm}:${ss}`;
   $('h-speed').textContent = G.p.inCar ? Math.round(Math.abs(G.car.v) * 0.36) + ' km/h' : 'A pie';
-  const c = G.call, box = $('call');
-  if (c) {
-    box.classList.remove('hidden');
-    const t = Math.max(0, Math.ceil(c.ttl)), m = Math.round(dist(G.p, c) * 0.25);
-    $('call-t').textContent = c.title; $('call-d').textContent = c.text;
-    $('call-m').textContent = `${m} m · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-  } else { box.classList.remove('hidden'); $('call-t').textContent = 'Sin avisos'; $('call-d').textContent = 'Patrulla libre. Central te asignará un servicio en breve.'; $('call-m').textContent = ''; }
+  const box = $('calls');
+  const html = G.calls.length ? G.calls.map((c, i) => {
+    const t = Math.max(0, Math.ceil(c.ttl)), mt = Math.round(dist(G.p, c) * 0.25), isSel = c === selCall();
+    return `<div class="citem p-${c.prio}${isSel ? ' sel' : ''}" data-id="${c.id}"><small>${i + 1} · ${PRIO[c.prio].txt}</small><b>${c.title}</b>${isSel ? `<p>${c.text}</p>` : ''}<span>${mt} m · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</span></div>`;
+  }).join('') : '<div class="citem"><small>CENTRAL</small><b>Sin avisos</b><p>Patrulla libre. Central te asignará servicios.</p></div>';
+  if (html !== box.dataset.h) { box.innerHTML = html; box.dataset.h = html; }
   $('siren-ind').className = G.car.siren ? 'on' : '';
   $('touch').classList.toggle('car', G.p.inCar);
-  const fl = c && c.npcs[0] && c.npcs[0].state === 'flee' && dist(c.npcs[0], G.p) < 280;
+  const fl = G.calls.some((c) => c.npcs[0] && c.npcs[0].state === 'flee' && dist(c.npcs[0], G.p) < 280);
   $('t-q').classList.toggle('hidden', !fl);
 }
 
 /* ---------- Menús ---------- */
 function showPause(v) {
   $('pause').classList.toggle('hidden', !v);
-  G.mode = v ? 'pause' : 'play';
-  if (v) { Save.save(); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); }
+  if (v) { G.pauseFrom = G.mode; G.mode = 'pause'; Save.save(); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); $('p-end').textContent = G.scene === 'uip' ? 'Abandonar la operación' : 'Terminar turno y ver resumen'; }
+  else G.mode = G.pauseFrom || 'play';
 }
 function endShift() {
   const st = Save.data.stats, r = Save.rankIndex();
@@ -354,7 +380,8 @@ function endShift() {
   G.backToMenu = true;
 }
 function toMenu() {
-  G.mode = 'menu'; G.started = false; G.backToMenu = false;
+  G.mode = 'menu'; G.scene = 'patrol'; G.started = false; G.backToMenu = false;
+  $('uip').classList.add('hidden'); $('dilema').classList.add('hidden'); $('touch').classList.add('hidden'); document.body.classList.remove('uipmode');
   $('menu').classList.remove('hidden'); $('hud').classList.add('hidden'); $('report').classList.add('hidden'); $('pause').classList.add('hidden');
   Sfx.setSiren(false); refreshMenu();
 }
@@ -364,6 +391,7 @@ function refreshMenu() {
 }
 
 function bindUi() {
+  $('calls').addEventListener('pointerdown', (e) => { const it = e.target.closest('.citem[data-id]'); if (it) { G.sel = +it.dataset.id; updateHud(); } });
   $('btn-z').onclick = () => newGame();
   let armed = 0;
   $('btn-reset').onclick = () => {
@@ -371,25 +399,25 @@ function bindUi() {
     clearTimeout(armed); armed = 0; $('btn-reset').textContent = 'Borrar carrera'; Save.reset(); refreshMenu();
   };
   $('p-resume').onclick = () => showPause(false);
-  $('p-end').onclick = endShift;
+  $('p-end').onclick = () => { if (G.pauseFrom === 'uip') { showPause(false); UIP.finish('Operación abandonada.', 'abort'); } else endShift(); };
+  $('btn-uip').onclick = () => UIP.start();
   $('p-full').onclick = goFull;
   $('p-sound').onclick = () => { Sfx.on = !Sfx.on; if (!Sfx.on) Sfx.setSiren(false); else if (G.car && G.car.siren) Sfx.setSiren(true); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); };
   $('p-menu').onclick = () => { Save.save(); toMenu(); };
   $('rep-ok').onclick = () => { $('report').classList.add('hidden'); if (G.backToMenu) toMenu(); else G.mode = 'play'; };
   $('btn-help').onclick = () => $('help').classList.toggle('hidden');
   $('help-close').onclick = () => $('help').classList.add('hidden');
-  if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0) $('touch').classList.remove('hidden');
 }
 
 /* ---------- Bucle ---------- */
 let last = 0, hudAcc = 0;
 function frame(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-  if ((Input.pressed('escape') || Input.pressed('p')) && (G.mode === 'play' || G.mode === 'pause')) showPause(G.mode === 'play');
-  if (G.mode === 'play') update(dt);
+  if ((Input.pressed('escape') || Input.pressed('p')) && (G.mode === 'play' || G.mode === 'uip' || G.mode === 'pause')) showPause(G.mode !== 'pause');
+  if (G.mode === 'play') update(dt); else if (G.mode === 'uip') UIP.update(dt);
   render();
   hudAcc += dt;
-  if (G.started && hudAcc > 0.1) { hudAcc = 0; updateHud(); }
+  if (G.started && G.scene === 'patrol' && hudAcc > 0.1) { hudAcc = 0; updateHud(); }
   Input.endFrame();
   requestAnimationFrame(frame);
 }
