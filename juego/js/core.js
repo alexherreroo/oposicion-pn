@@ -92,6 +92,17 @@ const Sfx = {
     o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + d + 0.02);
   },
   ok() { this.tone(660, 0.1, 'triangle', 0.06); this.tone(880, 0.14, 'triangle', 0.06, 0.1); },
+  noise(d = 0.2, v = 0.2, cut = 4000) {
+    if (!this.ctx || !this.on) return;
+    const n = Math.floor(this.ctx.sampleRate * d), buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), f = this.ctx.createBiquadFilter();
+    s.buffer = buf; g.gain.value = v; f.type = 'lowpass'; f.frequency.value = cut; s.connect(f); f.connect(g); g.connect(this.ctx.destination); s.start();
+  },
+  shot() { this.noise(0.14, 0.22, 3500); this.tone(110, 0.08, 'square', 0.05); },
+  boom() { this.noise(0.7, 0.45, 900); this.tone(55, 0.5, 'sine', 0.3); },
+  door() { this.tone(150, 0.09, 'square', 0.05); this.noise(0.06, 0.08, 1200); },
+  ui() { this.tone(520, 0.05, 'triangle', 0.04); },
   bad() { this.tone(180, 0.25, 'sawtooth', 0.06); },
   radio() { this.tone(1200, 0.06, 'square', 0.03); this.tone(900, 0.06, 'square', 0.03, 0.08); },
   hit() { this.tone(90, 0.18, 'sawtooth', 0.09); },
@@ -113,7 +124,7 @@ const Sfx = {
 const RANGOS = [['Policía', 0], ['Oficial de Policía', 300], ['Subinspector', 800], ['Inspector', 1600], ['Inspector Jefe', 3000]];
 const Save = {
   key: 'pn_servicio_v1',
-  def() { return { xp: 0, repC: 50, repM: 50, stats: { avisos: 0, detenciones: 0, identificaciones: 0, persecuciones: 0, excesos: 0, turnos: 0, operaciones: 0 } }; },
+  def() { return { xp: 0, repC: 50, repM: 50, stats: { avisos: 0, detenciones: 0, identificaciones: 0, persecuciones: 0, excesos: 0, turnos: 0, operaciones: 0 }, tips: {} }; },
   data: null,
   load() {
     this.data = this.def();
@@ -125,4 +136,23 @@ const Save = {
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) { /* sin almacenamiento */ } },
   reset() { this.data = this.def(); this.save(); },
   rankIndex() { let r = 0; RANGOS.forEach((x, i) => { if (this.data.xp >= x[1]) r = i; }); return r; },
+};
+
+/* ---------- Ajustes y consejos ---------- */
+const Settings = {
+  key: 'pn_settings_v1', d: { quality: 'auto', sound: true, shake: true, big: false, tips: true },
+  load() { try { Object.assign(this.d, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) { /* por defecto */ } this.apply(); },
+  save() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) { /* sin almacenamiento */ } },
+  apply() {
+    Sfx.on = this.d.sound; document.body.classList.toggle('bigbtn', !!this.d.big);
+    if (typeof R3D !== 'undefined' && R3D.on) R3D.setQuality(this.d.quality);
+  },
+};
+const Tips = {
+  show(key, text) {
+    if (!Settings.d.tips || !Save.data) return;
+    Save.data.tips = Save.data.tips || {};
+    if (Save.data.tips[key]) return;
+    Save.data.tips[key] = 1; Save.save(); G.msg('Consejo: ' + text, 'radio');
+  },
 };

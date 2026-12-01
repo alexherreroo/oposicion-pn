@@ -73,9 +73,9 @@ Principios de referencia (LO 2/1986, art. 5.2.c): **congruencia, oportunidad y p
 |---|---|---|
 | 1 | Motor, ciudad abierta, Patrulla Z (libre), avisos, encuentros por turnos, persecuciones, reputación, rangos, guardado | ✅ Hecho |
 | 1b | Hasta 3 avisos simultáneos con prioridad (urgente, media, baja): el jugador decide a cuál acudir y los urgentes se agravan | ✅ Hecho |
-| 2 | Modo Libre UIP: control directo de la línea de la sección en tercera persona, multitud con escalada, avisos por megafonía, pelotas de goma, detenciones, dilemas | ✅ Segunda versión (rehecha tras la primera, con control por órdenes desde arriba que resultaba confuso). Pendiente: más escenarios y material |
-| 3 | Modo Libre GEO: planificación, breaching, rehenes, aturdidoras, cámara bajo puerta, francotirador | ✅ Primera versión (una vivienda con rehenes, distribución aleatoria). Pendiente: más inmuebles y escenarios |
-| 4 | Modo Historia: guion, personajes, misiones encadenadas y dilemas | ✅ Primera versión (prólogo + 3 capítulos + epílogo). Pendiente: más capítulos y ramas |
+| 2 | UIP · Día de partido (acceso al estadio + incidentes en la grada) | ✅ Tercera versión |
+| 3 | Modo Libre GEO v2: tres escenarios, tres dificultades, equipo que ayuda, minimapa | ✅ Hecho |
+| 4 | Modo Historia v2: seis capítulos, relaciones, cuatro finales, selección de capítulos | ✅ Hecho |
 | 3D | Paso a 3D con Three.js: ciudad con edificios, farolas y árboles, coches y personajes, cámara en tercera persona con seguimiento y giro, balizas de avisos, plaza UIP en 3D | ✅ Hecho |
 | 5 | Pulido: dificultades, accesibilidad, equilibrado, más variedad de avisos | ⏳ |
 
@@ -89,7 +89,8 @@ juego/
   js/world.js       Ciudad procedural (manzanas, edificios, colisiones, minimapa)
   js/entities.js    Vehículos, tráfico, peatones, persecuciones
   js/encounter.js   Sistema de intervención por turnos y evaluación
-  js/uip.js         Modo Libre UIP (multitudes, secciones, órdenes)
+  js/cases.js       Avisos por pasos (accidente, doméstica, ruidos, perdido, alarma, ebrio)
+  js/uip.js         UIP · Día de partido (acceso e incidentes)
   js/render3d.js    Capa 3D (Three.js): ciudad, modelos, cámaras, calle UIP y vivienda GEO
   js/geo.js         Modo GEO (planificación, IA de hostiles, rehenes, equipo)
   js/story.js       Modo Historia (guion, decisiones, enlace de misiones)
@@ -116,21 +117,47 @@ juego/
 - **Mejoras de jugabilidad:** movimiento relativo a la cámara, dirección del coche suavizada y menos brusca a alta velocidad, balizas luminosas de los avisos (rojo urgente, ámbar media, verde baja), flecha de guía hacia el aviso seleccionado y marcadores sobre los sospechosos.
 - **UIP:** cámara táctica elevada; las órdenes se dan tocando el suelo 3D (rayo a un plano), con anillos de cohesión por sección y rango de las pelotas.
 
-## 10. UIP v2: control directo
+## 10. UIP · Día de partido (tercera versión)
 
-La primera versión (4 secciones dirigidas desde arriba con órdenes) resultaba confusa. Ahora:
-- **Eres el jefe de la sección** y la línea de 10 agentes se forma a tu alrededor. Cámara en tercera persona detrás del cordón; arrastrar gira ligeramente la orientación de la línea.
-- **Escenario:** una calle de 22 m que desemboca en la sede. Si la línea pierde agentes, se abren huecos y la multitud se cuela.
-- **Controles:** joystick/WASD (avanzar o retroceder), AVISO (megafonía), ESCUDO (mantener: menos daño y desgaste, más lento), DETENER (a quien tienes delante, a corta distancia) y PELOTAS (al agresor señalado con el anillo rojo).
-- **Reglas:** avanzar contra la multitud sin avisos suficientes ni violencia clara cuenta como desproporción; detener o disparar a quien no agrede penaliza y enfurece; el anillo ámbar marca el objetivo de DETENER y el rojo el de PELOTAS.
+Las dos versiones anteriores (órdenes a cuatro secciones desde arriba, y control directo de una línea de agentes) no resultaban divertidas, así que se sustituyeron por un operativo de seguridad en un estadio, con decisiones rápidas.
+- **Fase 1 · Acceso (110 s):** cada aficionado llega a los tornos con pistas visibles (bulto sospechoso, aliento a alcohol, entrada de otro sector…). Acciones: PASAR, REVISAR (entrada y lista de sancionados), REGISTRAR (contenido), NEGAR y DETENER. REVISAR y REGISTRAR cuestan tiempo y la cola aprieta; si la presión llega al máximo hay avalancha y entran personas sin control.
+- **Fase 2 · Grada (105 s):** lo que dejaste pasar reaparece como incidente (bengala, navaja, pelea, petardos, objetos lanzados) junto a imprevistos (invasión de campo, menor perdido, persona indispuesta). Cada incidente tiene respuestas graduadas con probabilidad de éxito y consecuencias; los graves empeoran si tardas.
+- **Evaluación:** acierto en los accesos, resolución de incidentes, heridos y quejas. Informe con rango, XP y reputación.
 
-## 11. GEO: asalto a una vivienda
+## 11. GEO v2
 
-- **Planificación:** plano de la vivienda, tres accesos (puerta principal cerrada, trasera con riesgo de crujir, ventana), presupuesto de equipo (escudo, aturdidoras, cargas, ariete, cámara bajo puerta, francotirador/observador) y negociación previa opcional.
-- **Ejecución:** cámara táctica elevada con niebla de guerra (los hostiles solo se ven con línea de visión o con cámara/francotirador). Hostiles que vigilan a los rehenes, un hostil que patrulla el pasillo y alertas por ruido.
-- **Reglas:** ejecutar a un rehén si la alerta se prolonga junto a su guardián; dar voz de alto antes de disparar; abatir a quien se rinde o no es amenaza inminente es injustificado y se castiga; esposar rendidos; asegurar rehenes sin hostiles activos cerca.
-- **Evaluación:** rehenes a salvo, detenciones frente a abatimientos, alerta, salud perdida y proporcionalidad.
+- **Tres escenarios:** vivienda, oficina (salas acristaladas: se ve y se es visto a través del cristal) y almacén (cajas altas que dan cobertura y bloquean la visión).
+- **Tres dificultades:** fácil (1 rehén, 2 hostiles), normal (2 rehenes, 3 hostiles) y difícil (3 rehenes, 5 hostiles, ejecuciones más rápidas, cabecilla con más resistencia).
+- **Planificación:** plano, escenario, dificultad, acceso (principal cerrada, trasera que cruje, ventana), presupuesto de equipo (escudo, aturdidoras, cargas, ariete, cámara bajo puerta, observador) y negociación previa.
+- **Ejecución:** cámara táctica elevada, niebla de guerra y minimapa que se descubre al explorar. Hostiles de varios tipos (guardia, cabecilla, nervioso) con ruido que alerta, rondas y ejecución de rehenes si la alerta se prolonga. Tu equipo esposa a los rendidos y asegura rehenes cuando se queda cerca.
+- **Evaluación:** rehenes a salvo, detenciones frente a abatimientos, alerta, salud perdida y proporcionalidad, con bonificación por dificultad.
 
-## 12. Modo Historia (primera versión)
+## 12. Modo Historia v2
 
-Prólogo en Ávila y tres capítulos enlazados: **Primer turno** (patrulla, 3 avisos), **La concentración** (UIP) y **Calle del Olmo** (GEO, con decisión sobre negociar primero), más un epílogo con el expediente. Las decisiones y resultados cambian los diálogos, el presupuesto de equipo del GEO (según la reputación con Mandos) y el final. Los personajes y hechos son ficticios.
+Prólogo, seis capítulos y epílogo: **Primer turno** (patrulla), **Turno de noche** (dilema de la denuncia a un amigo del tutor), **Día de partido** (UIP), **Calle del Olmo** (GEO, con decisión sobre negociar), **Asuntos Internos** (interrogatorio según tus actos reales: sinceridad, excusas o silencio) y **La nave** (GEO final, más difícil si vas bien). La confianza de Mora, Vidal y Castro cambia el material disponible, los diálogos y el final (cuatro finales). Hay selección de capítulos para rejugar sin perder el progreso. Personajes y hechos ficticios.
+
+## 13. Avisos de patrulla
+
+Además de identidad, riña y persecución: **accidente de tráfico**, **violencia doméstica** (con tacto y protocolo de protección), **ruidos**, **persona desorientada**, **alarma en una joyería** y **persona ebria**. Son casos por pasos donde cada decisión tiene su explicación y su puntuación. Hasta tres avisos a la vez, con prioridad (urgente, media, baja).
+
+## 14. Calidad y pruebas
+
+- **Ajustes:** calidad gráfica automática (ajusta según los fotogramas por segundo), sonido, sacudida de cámara, botones táctiles grandes y consejos.
+- **Cámara de patrulla** que no atraviesa edificios; recuperación si se pierde el contexto WebGL; el bucle principal sobrevive a errores puntuales.
+- **Batería de pruebas automática** (Playwright, fuera del repositorio) que recorre: simulación aleatoria de patrulla, todos los casos de aviso, validez geométrica de los tres escenarios del GEO (sin puntos dentro de paredes, todas las salas conectadas), 27 combinaciones aleatorias de GEO, partidos completos de la UIP, la historia entera con selección de capítulos y pruebas táctiles.
+
+## 15. Tráfico y peatones
+
+- **Semáforos** en todos los cruces, con ciclo de 18 s (verde, ámbar, rojo y una fase de todo rojo). Los coches paran en la línea de detención con rojo y no cruzan con ámbar si pueden frenar.
+- **Pasos de cebra** y líneas de detención en cada cruce. Los coches circulan por su carril (circulación por la derecha) y frenan ante peatones en el paso.
+- **Peatones** que caminan por las aceras siguiendo las esquinas de las manzanas, esperan en el bordillo y solo cruzan por el paso con su verde y con tiempo suficiente. Hay variedad de estatura, mochilas y gorros.
+- **Preferencia de la sirena:** con la sirena puesta, los vehículos cercanos se apartan a la derecha y se detienen hasta que pasas (salvo los que ya están dentro del cruce, que lo despejan). Los vehículos en fuga ignoran semáforos y cesiones.
+
+## 16. Lugares de la ciudad
+
+Además de parques, la plaza y la comisaría, el mapa tiene doce lugares con aspecto propio, marcados con colores en el minimapa y con un cartel en 3D:
+- **Hospital** (cruz roja, ambulancias): al entrar en su zona, el agente recupera salud.
+- **Gasolinera** (marquesina y surtidores): al entrar con el coche, se repara el vehículo.
+- **Colegio** (pista con canastas), **mercadillo** (puestos con toldos de colores), **supermercado** (aparcamiento con coches), **estadio** (con césped, porterías y entrada), **parque de bomberos** (camiones), **iglesia** (con torre), **ayuntamiento** (columnas y bandera), **obras** (valla, grúa y materiales), **polideportivo** (pista) y **estación de autobuses** (marquesina y autobuses).
+- Los avisos pueden ocurrir en estos lugares: alarma en el supermercado o la gasolinera, persona desorientada junto a la iglesia o el colegio, persona ebria en la estación o el estadio, ruidos en el polideportivo, accidente junto a la gasolinera o las obras. El título del aviso indica el lugar.
+- Al entrar en un lugar aparece un aviso con su nombre.

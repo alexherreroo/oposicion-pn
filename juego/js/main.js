@@ -12,10 +12,12 @@ const G = {
     Save.data.repC = clamp(Save.data.repC + c, 0, 100);
     Save.data.repM = clamp(Save.data.repM + m, 0, 100);
   },
+  clearMsgs() { $('ticker').innerHTML = ''; },
   msg(text, cls) {
     const d = document.createElement('div'); d.className = 'msg ' + (cls || ''); d.textContent = text;
     $('ticker').appendChild(d);
-    while ($('ticker').children.length > 4) $('ticker').firstChild.remove();
+    const max = matchMedia('(max-height:520px)').matches ? 2 : 4;
+    while ($('ticker').children.length > max) $('ticker').firstChild.remove();
     setTimeout(() => d.remove(), 5500);
   },
   endCall(call, s, res) {
@@ -55,19 +57,21 @@ function setTouch(mode) {
 function goFull() { try { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !document.fullscreenElement) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* no disponible */ } }
 
 function newGame(opts = {}) {
+  G.clearMsgs(); G.placeSeen = {}; G.curBlock = null;
   G.story = opts.story ? { need: opts.need || 3, done: 0, failed: 0, sum: 0 } : null; G.onClose = null;
   Sfx.init(); goFull(); G.scene = 'patrol'; $('uip').classList.add('hidden'); setTouch('patrol');
   const sp = World.spawn;
   G.car = makePatrolCar(sp.x, sp.y);
   G.p = { x: sp.x + 40, y: sp.y - 8, a: 0, hp: 100, stam: 5, inCar: false, r: 8 };
   G.peds = []; G.traffic = []; G.calls = []; G.sel = null; G.callSeq = 0; G.nextCall = 3; G.shift = 0; G.t = 0;
-  for (let i = 0; i < 130; i++) { const pt = World.sidewalkPoint(G.p, 0, 99999); G.peds.push(makePed(pt.x, pt.y)); }
+  for (let i = 0; i < 130; i++) G.peds.push(makeNavPed());
   for (let i = 0; i < 42; i++) G.traffic.push(makeTraffic());
   G.cam.x = G.p.x; G.cam.y = G.p.y; G.cam.z = 1.2;
   if (R3D.on) { R3D.reset(); R3D.yaw = -Math.PI / 2; }
   G.mode = 'play'; G.started = true; G.backToMenu = false;
   $('menu').classList.add('hidden'); $('story').classList.add('hidden'); $('hud').classList.remove('hidden');
   G.msg('Turno iniciado. Sube al vehículo (E) y espera avisos de Central.', 'ok');
+  Tips.show('inicio', 'toca un aviso de la lista para fijarlo: verás su baliza y una flecha en el suelo que te guía hasta él.');
 }
 
 const rankPerk = () => Save.rankIndex();
@@ -76,22 +80,29 @@ const rankPerk = () => Save.rankIndex();
 const TEXTOS = {
   identidad: ['Ciudadano alerta de un varón merodeando entre vehículos aparcados.', 'Vecinos informan de una persona que intenta abrir portales.', 'Un comerciante avisa de un individuo que lleva rato observando su local.'],
   altercado: ['Varios testigos llaman al 091: dos personas se agreden en plena vía pública.', 'Riña en la puerta de un local de ocio. Hay gritos y empujones.'],
-  persecucion: ['Un sujeto acaba de sustraer un bolso y huye a la carrera.', 'Robo con fuerza en un comercio: el autor sale corriendo.'],
+  persecucion: ['Un sujeto acaba de sustraer un bolso y huye a la carrera.', 'Robo con fuerza en un comercio: el autor sale corriendo.', 'Atraco a un estanco: el autor, armado con un cuchillo, huye a pie.'],
   vehiculo: ['Vehículo sospechoso implicado en un robo con fuerza. Se salta los controles.'],
 };
 const TITULOS = { identidad: 'Persona sospechosa', altercado: 'Riña en la vía pública', persecucion: 'Hurto en curso', vehiculo: 'Vehículo huido' };
 
 const PRIO = { alta: { ttl: 115, rep: [-4, -8], txt: 'URGENTE' }, media: { ttl: 150, rep: [-2, -5], txt: 'MEDIA' }, baja: { ttl: 220, rep: [-1, -2], txt: 'BAJA' } };
 
+const CASE_W = { identidad: 0.16, altercado: 0.14, persecucion: 0.14, accidente: 0.12, domestica: 0.08, ruidos: 0.1, perdido: 0.08, alarma: 0.1, ebrio: 0.08 };
 function spawnCall() {
-  const r = Math.random();
-  const type = r < 0.36 ? 'identidad' : r < 0.68 ? 'altercado' : 'persecucion';
+  let type = 'identidad';
+  for (let t = 0; t < 6; t++) {
+    let r = Math.random() * 1.0; type = 'identidad';
+    for (const k in CASE_W) { r -= CASE_W[k]; if (r <= 0) { type = k; break; } }
+    if (!G.calls.some((c) => c.type === type) || t === 5) break;
+  }
+  const isCase = !!CASES[type];
   const veh = type === 'persecucion' && chance(0.4);
-  const prio = type === 'altercado' ? 'alta' : type === 'persecucion' ? 'media' : 'baja';
-  const call = { id: ++G.callSeq, type, prio, state: 'asignado', age: 0, ttl: PRIO[prio].ttl, npcs: [], car: null, s: null, tail: 0, fled: false, struggle: false, x: 0, y: 0, escT: 0 };
-  call.s = makeSuspect(type);
-  call.title = TITULOS[veh ? 'vehiculo' : type];
-  call.text = pick(TEXTOS[veh ? 'vehiculo' : type]);
+  const prio = isCase ? CASES[type].prio : type === 'altercado' ? 'alta' : type === 'persecucion' ? 'media' : 'baja';
+  const call = { id: ++G.callSeq, type, prio, state: 'asignado', age: 0, ttl: PRIO[prio].ttl, npcs: [], car: null, s: null, tail: 0, fled: false, struggle: false, x: 0, y: 0, escT: 0, case: isCase ? type : null };
+  if (!isCase) call.s = makeSuspect(type);
+  call.title = isCase ? CASES[type].title : TITULOS[veh ? 'vehiculo' : type];
+  call.text = isCase ? CASES[type].text : pick(TEXTOS[veh ? 'vehiculo' : type]);
+  if (call.s && /cuchillo/.test(call.text)) { call.s.threat = Math.max(call.s.threat, 2); if (call.s.threat >= 3) call.s.armed = true; }
   const apart = (p) => G.calls.every((o) => dist(o, p) > 380);
   if (veh) {
     let car = null;
@@ -100,15 +111,40 @@ function spawnCall() {
   } else {
     let pt = null;
     for (let n = 0; n < 30; n++) { pt = World.sidewalkPoint(G.p, 500, 1600); if (apart(pt)) break; }
+    const PL = { alarma: ['supermercado', 'gasolinera'], perdido: ['iglesia', 'colegio', 'mercado'], ebrio: ['estacion', 'estadio', 'mercado'], ruidos: ['polideportivo', 'colegio'], accidente: ['gasolinera', 'obras', 'supermercado'], identidad: ['estacion', 'mercado', 'supermercado'] };
+    if (PL[type] && chance(0.7)) { const bl = World.placeBlocks(PL[type]); if (bl.length) { const pb = pick(bl); if (G.calls.every((o) => dist(o, World.frontPoint(pb)) > 300)) { pt = World.frontPoint(pb); call.place = pb.name; call.title += ` · ${pb.name}`; } } }
     call.x = pt.x; call.y = pt.y;
+    const sp = isCase ? CASES[type].spawn : 'ped';
+    if (isCase && sp === 'spot') { /* sin personas: se atiende en el lugar */ }
+    else if (isCase) {
+      const a = makePed(pt.x, pt.y, 'civil'); a.keep = true; a.state = 'stand'; call.npcs.push(a); G.peds.push(a);
+      if (sp === 'two') { const b2 = makePed(pt.x + 14, pt.y + 6, 'civil'); b2.keep = true; b2.state = 'stand'; call.npcs.push(b2); G.peds.push(b2); }
+      if (sp === 'car') {
+        const car = makeTraffic(); car.x = pt.x + (Math.random() < 0.5 ? 40 : -40); car.y = pt.y + (call.place ? -40 : 30); car.stopped = true; car.static = true; car.v = 0; car.vmax = 0; car.color = '#c0392b'; car.a = rnd(0, TAU); call.car = car; G.traffic.push(car);
+      }
+    } else {
     const a = makePed(pt.x, pt.y, 'sospechoso'); a.s = call.s; a.keep = true; a.state = type === 'altercado' ? 'fight' : 'stand';
     call.npcs.push(a); G.peds.push(a);
     if (type === 'altercado') { const b = makePed(pt.x + 14, pt.y + 4, 'sospechoso'); b.s = call.s; b.keep = true; b.state = 'fight'; call.npcs.push(b); G.peds.push(b); }
+    }
   }
   G.calls.push(call);
+  if (isCase) Tips.show('casos', 'algunos avisos no tienen sospechoso: elige bien cada paso del procedimiento.');
   if (!G.calls.some((x) => x.id === G.sel)) G.sel = call.id;
   Sfx.radio();
   G.msg(`CENTRAL [${PRIO[prio].txt}]: ${call.title}. ${call.text}`, 'radio');
+}
+
+/* Lugares con utilidad: el hospital cura al agente y la gasolinera repara el coche. */
+function updateZones(dt) {
+  const pos = G.p.inCar ? G.car : G.p, b = World.blockAt(pos.x, pos.y);
+  if (b !== G.curBlock) { G.curBlock = b; if (b && b.name && (G.placeSeen[b.name] || -999) < G.t - 90) { G.placeSeen[b.name] = G.t; G.msg('Lugar: ' + b.name, 'radio'); } }
+  for (const z of World.zones) {
+    const inside = (e) => e.x >= z.x && e.x <= z.x + z.w && e.y >= z.y && e.y <= z.y + z.h;
+    if (z.kind === 'heal' && inside(pos) && G.p.hp < 100) { G.p.hp = Math.min(100, G.p.hp + 22 * dt); if (!z.on) { z.on = true; G.msg(z.text, 'ok'); } }
+    else if (z.kind === 'repair' && inside(G.car) && G.car.hp < 100) { G.car.hp = Math.min(100, G.car.hp + 22 * dt); if (!z.on) { z.on = true; G.msg(z.text, 'ok'); } }
+    else if (!(z.kind === 'heal' ? G.p.hp < 100 && inside(pos) : G.car.hp < 100 && inside(G.car))) z.on = false;
+  }
 }
 
 function selCall() { return G.calls.find((c) => c.id === G.sel) || G.calls[0] || null; }
@@ -118,7 +154,7 @@ function expireCall(c, why) {
   const pr = PRIO[c.prio];
   G.addRep(pr.rep[0], pr.rep[1]); G.msg(why, 'bad'); Sfx.bad();
   for (const n of c.npcs) { n.s = null; n.role = 'civil'; n.state = 'wander'; n.keep = false; n.t = 0; }
-  if (c.car) { c.car.fleeing = false; c.car.stopped = false; c.car.vmax = rnd(95, 150); }
+  if (c.car) { c.car.fleeing = false; c.car.stopped = false; c.car.static = false; c.car.vmax = rnd(95, 150); }
   G.calls = G.calls.filter((x) => x !== c);
   G.nextCall = Math.min(G.nextCall, rnd(6, 12));
   if (G.story) { G.story.done++; G.story.failed++; storyCheck(); }
@@ -179,10 +215,14 @@ function exitCar() {
 
 function interact() {
   let c = null, n = null, bd = 1e9;
-  for (const cc of G.calls) for (const q of cc.npcs) { const d = dist(G.p, q); if (d < bd && q.s && q.state !== 'down') { bd = d; n = q; c = cc; } }
+  for (const cc of G.calls) {
+    const pts = cc.case ? (cc.npcs.length ? cc.npcs : [cc]) : cc.npcs;
+    for (const q of pts) { const d = dist(G.p, q); if (d < bd && (cc.case || q.s) && q.state !== 'down') { bd = d; n = q; c = cc; } }
+  }
   const reach = G.p.inCar ? 74 : 48;
-  if (c && n && bd < reach) {
+  if (c && n && bd < (c.case && !c.npcs.length ? reach + 14 : reach)) {
     G.sel = c.id;
+    if (c.case) { if (G.p.inCar) { if (Math.abs(G.car.v) > 45) { G.msg('Reduce la velocidad para bajar.', 'warn'); return; } exitCar(); } Case.start(c); return; }
     if (n.state === 'flee') {
       if (G.p.inCar) { G.msg('Baja del vehículo (reduce la velocidad y pulsa E) para placarle.', 'warn'); return; }
       if (G.tackleCd > 0) return;
@@ -273,9 +313,9 @@ function update(dt) {
     }
   }
   G.peds = G.peds.filter((q) => !q.remove && !(q.state === 'down' && q.ttl <= 0));
-  while (G.peds.length < 130) { const pt = World.sidewalkPoint(p, 700, 99999); G.peds.push(makePed(pt.x, pt.y)); }
+  while (G.peds.length < 130) { let q = makeNavPed(); for (let t = 0; t < 10 && dist(q, p) < 700; t++) q = makeNavPed(); G.peds.push(q); }
 
-  updateCalls(dt);
+  updateCalls(dt); updateZones(dt);
 
   // vehículo destrozado
   if (car.hp <= 0 && !G.carWreck) { G.carWreck = true; }
@@ -292,8 +332,8 @@ function update(dt) {
 /* ---------- Dibujo ---------- */
 function updateHint() {
   let hint = '', nn = null, bd = 1e9;
-  for (const c of G.calls) for (const q of c.npcs) { const d = dist(q, G.p); if (d < bd && q.state !== 'down') { bd = d; nn = q; } }
-  if (nn && bd < (G.p.inCar ? 74 : 48)) hint = nn.state === 'flee' ? 'E · Placar' : 'E · Intervenir';
+  for (const c of G.calls) for (const q of (c.case && !c.npcs.length ? [c] : c.npcs)) { const d = dist(q, G.p); if (d < bd && q.state !== 'down') { bd = d; nn = q; } }
+  if (nn && bd < (G.p.inCar ? 74 : 48) + 10) hint = nn.state === 'flee' ? 'E · Placar' : 'E · Intervenir';
   if (!hint && !G.p.inCar && dist(G.p, G.car) < 58) hint = 'E · Subir al vehículo';
   $('hint').textContent = hint; $('hint').style.opacity = hint ? 1 : 0;
 }
@@ -319,7 +359,7 @@ function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (R3D.on) {
     ctx.clearRect(0, 0, VW, VH);
-    if (!G.started || G.scene === 'plan' || G.scene === 'story') { R3D.renderMenu(); return; }
+    if (!G.started || G.scene === 'plan' || G.scene === 'story' || (G.scene === 'patrol' && (!G.p || !G.car))) { R3D.renderMenu(); return; }
     if (G.scene === 'uip') { R3D.renderUip(); return; }
     if (G.scene === 'geo') { R3D.renderGeo(); return; }
     R3D.renderPatrol(); drawArrows3D();
@@ -438,14 +478,14 @@ function endShift() {
 }
 function toMenu() {
   G.mode = 'menu'; G.scene = 'patrol'; G.started = false; G.backToMenu = false;
-  $('uip').classList.add('hidden'); $('geo').classList.add('hidden'); $('plan').classList.add('hidden'); $('story').classList.add('hidden'); $('dilema').classList.add('hidden'); setTouch(null); document.body.classList.remove('uipmode', 'geomode'); G.story = null; G.onClose = null; confirmNew = false;
+  $('uip').classList.add('hidden'); $('geo').classList.add('hidden'); $('plan').classList.add('hidden'); $('story').classList.add('hidden'); $('chapters').classList.add('hidden'); $('settings').classList.add('hidden'); $('dilema').classList.add('hidden'); setTouch(null); document.body.classList.remove('uipmode', 'geomode'); G.story = null; G.onClose = null; confirmNew = false;
   $('menu').classList.remove('hidden'); $('hud').classList.add('hidden'); $('report').classList.add('hidden'); $('pause').classList.add('hidden');
   Sfx.setSiren(false); refreshMenu();
 }
 function refreshMenu() {
   const d = Save.data, r = Save.rankIndex();
-  $('btn-story-cont').classList.toggle('hidden', !Story.has()); $('btn-story-new').querySelector('i').textContent = Story.has() ? 'Reiniciar' : '3 misiones';
-  if (Story.has()) $('m-story').textContent = ['Prólogo', 'Prólogo', 'Capítulo 1', 'Capítulo 1', 'Capítulo 2', 'Capítulo 2', 'Capítulo 3', 'Capítulo 3', 'Capítulo 3', 'Epílogo'][Save.data.story.i] || 'Siguiente misión';
+  $('btn-story-cont').classList.toggle('hidden', !Story.has()); $('btn-story-new').querySelector('i').textContent = Story.has() ? 'Reiniciar' : '6 capítulos';
+  if (Story.has()) { const ch = Story.PLOT[Save.data.story.c]; $('m-story').textContent = ch ? ch.title.split(' · ')[0] + (ch.title.split(' · ')[1] ? ' · ' + ch.title.split(' · ')[1] : '') : 'Siguiente'; }
   $('m-save').textContent = `${RANGOS[r][0]} · ${d.xp} XP · Ciudadanía ${Math.round(d.repC)} · Mandos ${Math.round(d.repM)}`;
 }
 
@@ -459,11 +499,28 @@ function bindUi() {
     clearTimeout(armed); armed = 0; $('btn-reset').textContent = 'Borrar carrera'; Save.reset(); refreshMenu();
   };
   $('p-resume').onclick = () => showPause(false);
+  const showSettings = (v) => { $('settings').classList.toggle('hidden', !v); if (v) renderSettings(); };
+  const renderSettings = () => {
+    const d = Settings.d, q = { auto: 'Automática', alta: 'Alta', media: 'Media', baja: 'Baja' }[d.quality];
+    $('s-quality').textContent = 'Calidad gráfica: ' + q; $('s-sound').textContent = 'Sonido: ' + (d.sound ? 'sí' : 'no');
+    $('s-shake').textContent = 'Sacudida de cámara: ' + (d.shake ? 'sí' : 'no'); $('s-big').textContent = 'Botones táctiles grandes: ' + (d.big ? 'sí' : 'no');
+    $('s-tips').textContent = 'Consejos durante el juego: ' + (d.tips ? 'sí' : 'no');
+  };
+  $('btn-settings').onclick = () => showSettings(true); $('p-settings').onclick = () => showSettings(true); $('s-close').onclick = () => showSettings(false);
+  $('s-quality').onclick = () => { const o = ['auto', 'alta', 'media', 'baja']; Settings.d.quality = o[(o.indexOf(Settings.d.quality) + 1) % 4]; if (Settings.d.quality !== 'auto') R3D.level = undefined; Settings.save(); Settings.apply(); renderSettings(); };
+  $('s-sound').onclick = () => { Settings.d.sound = !Settings.d.sound; if (!Settings.d.sound) Sfx.setSiren(false); else if (G.car && G.car.siren) Sfx.setSiren(true); Settings.save(); Settings.apply(); renderSettings(); };
+  $('s-shake').onclick = () => { Settings.d.shake = !Settings.d.shake; Settings.save(); renderSettings(); };
+  $('s-big').onclick = () => { Settings.d.big = !Settings.d.big; Settings.save(); Settings.apply(); renderSettings(); };
+  $('s-tips').onclick = () => { Settings.d.tips = !Settings.d.tips; Settings.save(); renderSettings(); };
   $('p-end').onclick = () => { if (G.pauseFrom === 'uip') { showPause(false); UIP.finish('Operación abandonada.', 'abort'); } else if (G.pauseFrom === 'geo') { showPause(false); GEO.finish('Operación abandonada.', 'abort'); } else if (G.story) { showPause(false); Story.missionDone('patrol', storyRes()); } else endShift(); };
   $('btn-uip').onclick = () => UIP.start();
+  $('u-acts').addEventListener('pointerdown', (e) => { const b = e.target.closest('button[data-act]'); if (b && !b.disabled) { e.preventDefault(); UIP.act(b.dataset.act); } });
+  $('u-list').addEventListener('pointerdown', (e) => { const it = e.target.closest('.citem[data-id]'); if (it) UIP.openInc(+it.dataset.id); });
   $('btn-geo').onclick = () => GEO.open();
   $('btn-story-new').onclick = () => { if (Story.has() && !confirmNew) { confirmNew = true; $('btn-story-new').querySelector('i').textContent = 'Pulsa otra vez: se pierde el progreso'; return; } confirmNew = false; Story.start(true); };
   $('btn-story-cont').onclick = () => Story.start(false);
+  $('btn-story-chap').onclick = () => Story.chapters();
+  $('ch-back').onclick = () => { $('chapters').classList.add('hidden'); toMenu(); };
   $('p-full').onclick = goFull;
   $('p-sound').onclick = () => { Sfx.on = !Sfx.on; if (!Sfx.on) Sfx.setSiren(false); else if (G.car && G.car.siren) Sfx.setSiren(true); $('p-sound').textContent = 'Sonido: ' + (Sfx.on ? 'sí' : 'no'); };
   $('p-menu').onclick = () => { Save.save(); toMenu(); };
@@ -489,9 +546,9 @@ function tick(ts) {
 }
 
 window.addEventListener('load', () => {
-  Save.load(); Input.init(); bindUi(); resize();
+  Save.load(); Settings.load(); Input.init(); bindUi(); resize();
   World.build(20251130);
-  R3D.init();
+  R3D.init(); Settings.apply();
   refreshMenu();
   requestAnimationFrame(frame);
 });
