@@ -4,6 +4,17 @@ const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // este, sur, oeste, norte
 const CAR_COLORS = ['#c8d6e5', '#8395a7', '#576574', '#ff9f43', '#ee5253', '#54a0ff', '#1dd1a1'];
 const laneOff = (dir) => { const o = World.R / 4; return [[0, o], [-o, 0], [0, -o], [o, 0]][dir]; };
 
+/* ---------- Semáforos ---------- */
+/* Ciclo de 18 s por cruce: eje N-S verde 0-6,5 · ámbar hasta 8 · todo rojo hasta 9 · eje E-O verde 9-15,5 · ámbar hasta 17 · rojo hasta 18. */
+const LIGHT_CYCLE = 18, STOP_DIST = 95;
+function lightPhase(gi, gj, t) { return (t + ((gi * 7 + gj * 3) % 4) * 4.5) % LIGHT_CYCLE; }
+function lightState(gi, gj, axis, t) {
+  const ph = lightPhase(gi, gj, t), a = axis === 'ns' ? ph : (ph + 9) % LIGHT_CYCLE;
+  return a < 6.5 ? 'g' : a < 8 ? 'y' : 'r';
+}
+/* segundos que faltan para que el eje se ponga en verde */
+function timeToGreen(gi, gj, axis, t) { const ph = lightPhase(gi, gj, t), a = axis === 'ns' ? ph : (ph + 9) % LIGHT_CYCLE; return a < 6.5 ? 0 : LIGHT_CYCLE - a; }
+
 /* ---------- Vehículo del jugador ---------- */
 function makePatrolCar(x, y) {
   return { kind: 'patrol', x, y, a: Math.PI / 2, v: 0, hp: 100, siren: false, w: 38, h: 20, sx: 0, sy: 0, hitCd: 0 };
@@ -59,13 +70,33 @@ function updateTraffic(c, dt, G) {
   c.sx *= Math.exp(-7 * dt); c.sy *= Math.exp(-7 * dt);
   c.stopT = Math.max(0, c.stopT - dt);
   let tv = c.stopped || c.stopT > 0 ? 0 : c.vmax;
+  const dd = DIRS[c.dir], { C: CC, R: RR } = World;
+  const along0 = (c.x - c.gi * CC) * dd[0] + (c.y - c.gj * CC) * dd[1];
+  const inInter = Math.abs(along0) < RR / 2 + 10;
+  // preferencia de paso de un vehículo con la sirena puesta
+  if (!c.fleeing) {
+    const sd = dist(c, G.car);
+    if (G.car.siren && sd < 320 && !inInter) c.yield = true; else if (!G.car.siren || sd > 400) c.yield = false;
+  }
+  const latT = c.yield && !inInter ? 15 : 0; c.lat = c.lat || 0;
+  const nl = c.lat + (latT - c.lat) * Math.min(1, 3.5 * dt), dl = nl - c.lat; c.lat = nl;
+  if (dl) { const lo = laneOff(c.dir), rl = Math.hypot(lo[0], lo[1]); c.x += lo[0] / rl * dl; c.y += lo[1] / rl * dl; }
+  if (c.yield && !inInter) tv = 0;
+  if (tv > 0 && !c.fleeing) {
+    // semáforo: parar en la línea si está rojo (o ámbar con margen)
+    const toLine = -along0 - STOP_DIST;
+    if (toLine > -8 && toLine < 150) {
+      const st = lightState(c.gi, c.gj, dd[0] !== 0 ? 'ew' : 'ns', G.t);
+      if (st !== 'g' && (st === 'r' || toLine > 28)) tv = Math.min(tv, Math.max(0, toLine - 2) * 1.4);
+    }
+  }
   if (tv > 0) {
     const d = DIRS[c.dir], ax = c.x + d[0] * 52, ay = c.y + d[1] * 52;
     const obs = [G.car];
     if (!G.p.inCar) obs.push(G.p);
     for (const o of obs) if (Math.hypot(o.x - ax, o.y - ay) < 30) tv = 0;
     if (tv > 0) for (const o of G.traffic) if (o !== c && Math.hypot(o.x - ax, o.y - ay) < 26) { tv = 0; break; }
-    if (tv > 0 && !c.fleeing && G.car.siren && dist(c, G.car) < 280) tv *= 0.35;
+    if (tv > 0) for (const o of G.peds) if (o.crossing && Math.hypot(o.x - ax, o.y - ay) < 30) { tv = 0; break; }
   }
   c.v += clamp(tv - c.v, -320 * dt, 130 * dt);
   const d = DIRS[c.dir];
@@ -81,7 +112,7 @@ function updateTraffic(c, dt, G) {
     const nd = opts.length ? pick(opts) : (c.dir + 2) % 4;
     const ox = c.x, oy = c.y, lo = laneOff(nd), nvx = DIRS[nd][0], nvy = DIRS[nd][1];
     c.x = c.gi * C + lo[0] + nvx * along; c.y = c.gj * C + lo[1] + nvy * along;
-    c.sx += ox - c.x; c.sy += oy - c.y;
+    c.sx += ox - c.x; c.sy += oy - c.y; c.lat = 0;
     c.dir = nd; c.gi += nvx; c.gj += nvy;
   }
   c.a += angDiff(c.a, c.dir * Math.PI / 2) * Math.min(1, 9 * dt);
@@ -93,8 +124,52 @@ function makePed(x, y, role = 'civil') {
   return { kind: 'ped', role, x, y, a: rnd(0, TAU), v: rnd(20, 45), t: rnd(1, 4), state: 'wander', r: 6, color: pick(PED_COLORS), steerT: 0, stam: 0, ttl: 0, s: null };
 }
 
+/* Los peatones recorren las esquinas de las manzanas por la acera y cruzan por los pasos de cebra con su verde. */
+const cornerD = () => World.R / 2 + 7;
+function validCorner(n) { const bx = n.gi + (n.sx > 0 ? 0 : -1), by = n.gj + (n.sy > 0 ? 0 : -1); return bx >= 0 && by >= 0 && bx < World.N && by < World.N; }
+function cornerPos(n) { const d = cornerD(); return { x: n.gi * World.C + n.sx * d, y: n.gj * World.C + n.sy * d }; }
+function pedNextNode(n) {
+  const opts = [];
+  const push = (m, kind, axis, w) => { if (validCorner(m)) for (let i = 0; i < w; i++) opts.push(Object.assign(m, { kind, axis })); };
+  push({ gi: n.gi + n.sx, gj: n.gj, sx: -n.sx, sy: n.sy }, 'walk', null, 3);
+  push({ gi: n.gi, gj: n.gj + n.sy, sx: n.sx, sy: -n.sy }, 'walk', null, 3);
+  push({ gi: n.gi, gj: n.gj, sx: -n.sx, sy: n.sy }, 'cross', 'ns', 2);
+  push({ gi: n.gi, gj: n.gj, sx: n.sx, sy: -n.sy }, 'cross', 'ew', 2);
+  return opts.length ? pick(opts) : null;
+}
+function makeNavPed() {
+  let n = null;
+  for (let t = 0; t < 40; t++) { n = { gi: rndInt(0, World.N), gj: rndInt(0, World.N), sx: chance(0.5) ? 1 : -1, sy: chance(0.5) ? 1 : -1 }; if (validCorner(n)) break; }
+  const pos = cornerPos(n), q = makePed(pos.x + rnd(-6, 6), pos.y + rnd(-6, 6));
+  q.nav = n; q.state = 'walk'; q.spd = rnd(30, 46); q.v = 0; q.to = null; q.crossing = false; q.scale = rnd(0.88, 1.06); q.look = Math.random();
+  return q;
+}
+function updateNavPed(p, dt, G) {
+  if (p.lastT !== undefined && G.t - p.lastT > 1.5 && p.crossing && p.to) { p.nav = { gi: p.to.gi, gj: p.to.gj, sx: p.to.sx, sy: p.to.sy }; const q = cornerPos(p.nav); p.x = q.x; p.y = q.y; p.to = null; p.crossing = false; p.started = false; }
+  p.lastT = G.t;
+  if (!p.to) {
+    p.to = pedNextNode(p.nav);
+    if (!p.to) { p.nav = makeNavPed().nav; return; }
+    p.started = false; p.crossing = false;
+  }
+  const tp = cornerPos(p.to);
+  if (p.to.kind === 'cross' && !p.started) {
+    // espera en el bordillo a que el tráfico que cruza tenga rojo y quede tiempo para pasar
+    const st = lightState(p.to.gi, p.to.gj, p.to.axis, G.t);
+    if (st === 'r' && timeToGreen(p.to.gi, p.to.gj, p.to.axis, G.t) > 4.2) p.started = true;
+    else { p.v = 0; p.a += angDiff(p.a, Math.atan2(tp.y - p.y, tp.x - p.x)) * Math.min(1, 6 * dt); return; }
+  }
+  if (p.to.kind === 'cross') p.crossing = true;
+  const dx = tp.x - p.x, dy = tp.y - p.y, d = Math.hypot(dx, dy);
+  if (d < 3) { p.nav = { gi: p.to.gi, gj: p.to.gj, sx: p.to.sx, sy: p.to.sy }; p.to = null; p.crossing = false; p.v = 0; return; }
+  const sp = p.spd * (p.to.kind === 'cross' ? 1.25 : 1);
+  p.a += angDiff(p.a, Math.atan2(dy, dx)) * Math.min(1, 10 * dt);
+  p.v = sp; p.x += dx / d * sp * dt; p.y += dy / d * sp * dt;
+}
+
 function updatePed(p, dt, G) {
   if (p.state === 'down') { p.ttl -= dt; return; }
+  if (p.nav && p.state === 'walk') { updateNavPed(p, dt, G); return; }
   if (p.state === 'wander') {
     p.t -= dt;
     if (p.t <= 0) { p.a = rnd(0, TAU); p.v = chance(0.25) ? 0 : rnd(20, 45); p.t = rnd(1, 4); }

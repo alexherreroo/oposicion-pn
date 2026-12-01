@@ -64,7 +64,7 @@ function newGame(opts = {}) {
   G.car = makePatrolCar(sp.x, sp.y);
   G.p = { x: sp.x + 40, y: sp.y - 8, a: 0, hp: 100, stam: 5, inCar: false, r: 8 };
   G.peds = []; G.traffic = []; G.calls = []; G.sel = null; G.callSeq = 0; G.nextCall = 3; G.shift = 0; G.t = 0;
-  for (let i = 0; i < 130; i++) { const pt = World.sidewalkPoint(G.p, 0, 99999); G.peds.push(makePed(pt.x, pt.y)); }
+  for (let i = 0; i < 130; i++) G.peds.push(makeNavPed());
   for (let i = 0; i < 42; i++) G.traffic.push(makeTraffic());
   G.cam.x = G.p.x; G.cam.y = G.p.y; G.cam.z = 1.2;
   if (R3D.on) { R3D.reset(); R3D.yaw = -Math.PI / 2; }
@@ -299,7 +299,7 @@ function update(dt) {
     }
   }
   G.peds = G.peds.filter((q) => !q.remove && !(q.state === 'down' && q.ttl <= 0));
-  while (G.peds.length < 130) { const pt = World.sidewalkPoint(p, 700, 99999); G.peds.push(makePed(pt.x, pt.y)); }
+  while (G.peds.length < 130) { let q = makeNavPed(); for (let t = 0; t < 10 && dist(q, p) < 700; t++) q = makeNavPed(); G.peds.push(q); }
 
   updateCalls(dt);
 

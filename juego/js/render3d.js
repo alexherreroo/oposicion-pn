@@ -231,6 +231,17 @@ const R3D = {
       const ch = chunk(px, py);
       ch.flat.box(px * S - 0.08, 0.18, py * S - 0.08, 0.16, 6.2, 0.16, '#3b4a5f'); ch.glow.box(px * S - 0.3, 6.3, py * S - 0.3, 0.6, 0.18, 0.6, '#ffe9a8');
     }
+    // pasos de cebra y líneas de detención en cada cruce
+    const cw = '#e4ebf5', SD = 7.7;
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+      const cxp = i * C, cyp = j * C, F = chunk(cxp, cyp).flat, aN = j > 0, aS = j < N, aW = i > 0, aE = i < N;
+      for (const [sy, ok] of [[1, aS], [-1, aN]]) if (ok) { const zc = (cyp + sy * 59) * S; for (let k = -4; k <= 4; k++) F.flat(cxp * S + k * 1.05 - 0.27, zc - 1.2, 0.54, 2.4, 0.035, cw); }
+      for (const [sx, ok] of [[1, aE], [-1, aW]]) if (ok) { const xc = (cxp + sx * 59) * S; for (let k = -4; k <= 4; k++) F.flat(xc - 1.2, cyp * S + k * 1.05 - 0.27, 2.4, 0.54, 0.035, cw); }
+      if (aN) F.flat((cxp - 48) * S, cyp * S - SD - 0.3, 4.8, 0.3, 0.035, cw);
+      if (aS) F.flat(cxp * S, cyp * S + SD, 4.8, 0.3, 0.035, cw);
+      if (aW) F.flat(cxp * S - SD - 0.3, cyp * S, 0.3, 4.8, 0.035, cw);
+      if (aE) F.flat(cxp * S + SD, (cyp - 48) * S, 0.3, 4.8, 0.035, cw);
+    }
     for (const ch of chunks.values()) {
       sc.add(new THREE.Mesh(ch.bld.geo(), this.mBld)); sc.add(new THREE.Mesh(ch.flat.geo(), this.mFlat)); sc.add(new THREE.Mesh(ch.glow.geo(), this.mGlow));
     }
@@ -342,7 +353,13 @@ const R3D = {
     }
     // peatones
     for (const q of G.peds) {
-      const o = this.obj(q, () => makePerson({ shirt: pick(['#8da2be', '#c9a46c', '#7a9e8a', '#b97b7b', '#a9a2c9', '#d9d2c0', '#6f7f99']), pants: pick(['#2c3a52', '#3a3a3a', '#4a3b2c']), skin: pick(['#e0b48f', '#c89a76', '#f0c8a8', '#8d5f43']) }), seen, near(q, this.dPed || 1100)); if (!o) continue;
+      const o = this.obj(q, () => {
+        const g = makePerson({ shirt: pick(['#8da2be', '#c9a46c', '#7a9e8a', '#b97b7b', '#a9a2c9', '#d9d2c0', '#6f7f99', '#d35c4a', '#3f6fb5']), pants: pick(['#2c3a52', '#3a3a3a', '#4a3b2c', '#2a4d6e']), skin: pick(['#e0b48f', '#c89a76', '#f0c8a8', '#8d5f43']) });
+        g.scale.setScalar(q.scale || 1);
+        if (q.look < 0.3) B(0.22, 0.5, 0.34, lm(pick(['#2f6fd0', '#444', '#a33'])), -0.24, 1.2, 0, g);
+        else if (q.look < 0.5) B(0.32, 0.1, 0.32, lm(pick(['#2f6fd0', '#222', '#c9a46c'])), 0, 1.76, 0, g);
+        return g;
+      }, seen, near(q, this.dPed || 1100)); if (!o) continue;
       const ud = o.userData, down = q.state === 'down';
       o.position.set(q.x * S, down ? 0.25 : 0, q.y * S); o.rotation.y = -q.a; o.rotation.z = down ? Math.PI / 2 : 0;
       ud.raise = q.state === 'surrender'; if (ud.raise) { ud.armL.rotation.z = Math.PI * 0.95; ud.armR.rotation.z = Math.PI * 0.95; }
@@ -350,6 +367,23 @@ const R3D = {
       animPerson(o, q.state === 'fight' ? 0 : (q.v || 0) / 10, t, q.x);
       const isT = G.calls.some((c) => c.npcs.includes(q)); ud.ring.visible = isT; ud.arrow.visible = isT;
       if (isT) { const hot = q.state === 'flee'; ud.ring.material.color.set(hot ? '#ff4d5e' : '#ffb020'); ud.arrow.material.color.set(hot ? '#ff4d5e' : '#ffb020'); ud.arrow.position.y = 2.5 + Math.sin(t * 6) * 0.15; }
+    }
+    // semáforos de los cruces cercanos
+    const LC = { g: '#35ff7a', y: '#ffd24a', r: '#ff3d4a' }, ci = Math.round(P.x / World.C), cj = Math.round(P.y / World.C);
+    for (let gi = ci - 2; gi <= ci + 2; gi++) for (let gj = cj - 2; gj <= cj + 2; gj++) {
+      if (gi < 0 || gj < 0 || gi > World.N || gj > World.N) continue;
+      const o = this.obj('tl' + gi + ',' + gj, () => {
+        const g = new THREE.Group(); g.userData.bulbs = [];
+        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          const x = (gi * World.C + dx * (World.R / 2 + 4)) * S, z = (gj * World.C + dy * (World.R / 2 + 4)) * S;
+          B(0.36, 0.95, 0.36, lm('#161b24'), x, 3.1, z, g);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), bm('#ff3d4a')); bulb.position.set(x, 3.3, z); g.add(bulb);
+          g.userData.bulbs.push({ mesh: bulb, axis: dx * dy > 0 ? 'ew' : 'ns' });
+        }
+        return g;
+      }, seen, true);
+      const ns = lightState(gi, gj, 'ns', G.t), ew = lightState(gi, gj, 'ew', G.t);
+      for (const b of o.userData.bulbs) b.mesh.material = bm(LC[b.axis === 'ns' ? ns : ew]);
     }
     // balizas de los avisos
     const sel = selCall();

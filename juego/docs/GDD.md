@@ -145,3 +145,10 @@ Además de identidad, riña y persecución: **accidente de tráfico**, **violenc
 - **Ajustes:** calidad gráfica automática (ajusta según los fotogramas por segundo), sonido, sacudida de cámara, botones táctiles grandes y consejos.
 - **Cámara de patrulla** que no atraviesa edificios; recuperación si se pierde el contexto WebGL; el bucle principal sobrevive a errores puntuales.
 - **Batería de pruebas automática** (Playwright, fuera del repositorio) que recorre: simulación aleatoria de patrulla, todos los casos de aviso, validez geométrica de los tres escenarios del GEO (sin puntos dentro de paredes, todas las salas conectadas), 27 combinaciones aleatorias de GEO, partidos completos de la UIP, la historia entera con selección de capítulos y pruebas táctiles.
+
+## 15. Tráfico y peatones
+
+- **Semáforos** en todos los cruces, con ciclo de 18 s (verde, ámbar, rojo y una fase de todo rojo). Los coches paran en la línea de detención con rojo y no cruzan con ámbar si pueden frenar.
+- **Pasos de cebra** y líneas de detención en cada cruce. Los coches circulan por su carril (circulación por la derecha) y frenan ante peatones en el paso.
+- **Peatones** que caminan por las aceras siguiendo las esquinas de las manzanas, esperan en el bordillo y solo cruzan por el paso con su verde y con tiempo suficiente. Hay variedad de estatura, mochilas y gorros.
+- **Preferencia de la sirena:** con la sirena puesta, los vehículos cercanos se apartan a la derecha y se detienen hasta que pasas (salvo los que ya están dentro del cruce, que lo despejan). Los vehículos en fuga ignoran semáforos y cesiones.
