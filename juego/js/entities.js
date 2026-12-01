@@ -55,6 +55,7 @@ function makeTraffic(opts = {}) {
 }
 
 function updateTraffic(c, dt, G) {
+  if (c.static) { c.sx = c.sy = 0; return; }
   c.sx *= Math.exp(-7 * dt); c.sy *= Math.exp(-7 * dt);
   c.stopT = Math.max(0, c.stopT - dt);
   let tv = c.stopped || c.stopT > 0 ? 0 : c.vmax;

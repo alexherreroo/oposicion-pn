@@ -103,29 +103,29 @@ button.ghost:hover,.act:hover{background:#12365a}
 @media (max-height:520px){#touch{height:100%}#steer button{width:72px;height:72px}#pedals button{width:84px;height:72px}#touch.car #tbtn{bottom:96px}#joy{width:112px;height:112px}}
 @media (max-height:520px){#calls{top:118px;left:12px;right:auto;width:168px;font-size:9px;gap:3px}.citem{padding:3px 6px}.citem p{margin:0 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 
-/* UIP */
+/* UIP · Día de partido */
 #uip{position:fixed;inset:0;pointer-events:none;z-index:5}
 #uip>*{pointer-events:auto}
 #uip-top{position:fixed;left:12px;top:12px;width:250px;font-size:11px}
 #uip-top .rank{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}#uip-top .rank b{font-size:12px;color:#fff}#uip-top small{color:var(--amber);font-size:13px}
-#uip-top .row{display:flex;align-items:center;gap:6px;margin:3px 0}#uip-top .row span{width:56px;color:var(--mut)}#uip-top .meta span{width:auto}
+#uip-top .row{display:flex;align-items:center;gap:6px;margin:3px 0}#uip-top .row span{width:46px;color:var(--mut)}#uip-top .meta span{width:auto}
+#u-person{position:fixed;right:12px;top:12px;width:290px;font-size:12px}
+#u-person small{color:var(--amber);letter-spacing:.08em}#u-person b{display:block;margin:4px 0;font-size:13px;color:#fff}
+#u-pcues{margin:4px 0;padding-left:16px;line-height:1.4}#u-pinfo{margin:4px 0;line-height:1.5}#u-pinfo .ok{color:var(--green)}#u-pinfo .bad{color:#ff8f9b}
+#u-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#u-acts button{height:44px;border:2px solid var(--line);background:#0a1f35;color:#fff;font:700 11px ui-monospace,monospace;border-radius:10px;touch-action:none}
+#u-acts button.go{border-color:var(--green);color:var(--green)}#u-acts button.stop{border-color:var(--red);color:#ff9aa4}
+#u-acts button:disabled{opacity:.4}#u-acts button:active:not(:disabled){background:rgba(61,139,255,.5)}
+#u-list{position:fixed;right:12px;top:12px;width:260px;display:flex;flex-direction:column;gap:5px}
 .abtns{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;align-items:flex-end;z-index:11}
 .abtns button{width:70px;height:54px;border:2px solid var(--line);background:rgba(13,38,64,.8);color:#fff;font:700 11px ui-monospace,monospace;border-radius:12px;touch-action:none}
 .abtns button.main{width:96px;height:64px;font-size:14px;border-color:var(--amber);color:var(--amber)}
 .abtns button.on,.abtns button:active{background:rgba(61,139,255,.6)}.abtns button:disabled{opacity:.5}
-#u-hint{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(7,23,39,.9);border:1px solid var(--line);padding:5px 10px;font-size:11px;max-width:min(520px,60vw);text-align:center;pointer-events:none!important}
 #d-opts{display:grid;gap:8px;margin-top:10px}#d-opts .act small{color:var(--mut)}#d-text{font-size:13px;line-height:1.45}
 #touch.uipm #tbtn,#touch.uipm #drive,#touch.geom #tbtn,#touch.geom #drive{display:none}
-@media (max-height:520px){#uip-top{width:200px;font-size:9px;padding:5px 7px}#uip-top .row{margin:1px 0}#uip-top .row span{width:44px}.abtns button{width:56px;height:46px;font-size:9px}.abtns button.main{width:78px;height:54px}#u-hint{bottom:66px;font-size:10px}}
-body.uipmode #ticker{left:auto;right:12px;transform:none;width:min(430px,calc(100vw - 280px))}
-@media (max-height:520px){#uip-top .meta span{width:auto}body.uipmode #ticker{width:min(380px,calc(100vw - 230px))}}
-@media (max-width:860px){body.uipmode #ticker{width:calc(100vw - 280px)}}
-
-canvas#g3d{position:fixed;inset:0;width:100%;height:100%;display:block}
-body.no3d #g3d{display:none}
-canvas#game{background:transparent}
-#mini{will-change:transform}
-
+body.uipmode #ticker{left:50%;right:auto;transform:translateX(-50%);width:min(430px,calc(100vw - 600px));top:12px}
+@media (max-width:900px){body.uipmode #ticker{width:calc(100vw - 560px);min-width:150px}}
+@media (max-height:520px){#uip-top{width:190px;font-size:9px;padding:5px 7px}#uip-top .row{margin:1px 0}#u-person{width:240px;font-size:10px;padding:6px 8px}#u-acts button{height:36px;font-size:10px}#u-list{width:210px}#u-person b{font-size:11px}#u-pcues{margin:2px 0}.abtns button{width:56px;height:46px;font-size:9px}.abtns button.main{width:78px;height:54px}}
 /* GEO, planificación e historia */
 #geo{position:fixed;inset:0;pointer-events:none;z-index:5}#geo>*{pointer-events:auto}
 #geo-top{position:fixed;left:12px;top:12px;width:250px;font-size:11px}
@@ -142,3 +142,20 @@ label.neg{display:block;margin:10px 0 0;font-size:12px;color:var(--txt)}
 #st-who{margin:4px 0;color:var(--amber);font-size:14px}#st-text{font-size:14px;line-height:1.55;min-height:72px}#st-opts{display:grid;gap:8px}
 @media (max-height:520px){#geo-top{width:200px;font-size:9px;padding:5px 7px}#geo-top .row{margin:1px 0}#geo-top .row span{width:44px}#g-hint{bottom:66px;font-size:10px}.plgrid{grid-template-columns:1fr}#pl-map{width:260px}}
 @media (max-height:520px){#geo-top .meta span{width:auto}}
+
+/* Botones grandes (accesibilidad) */
+body.bigbtn #tbtn button,body.bigbtn .abtns button{transform:scale(1.18);transform-origin:bottom right}
+body.bigbtn #steer button,body.bigbtn #pedals button{transform:scale(1.12)}
+#settings{z-index:30}
+#enc.case .bars{display:none}
+#geo-map{position:fixed;right:12px;top:12px;width:170px;height:120px;border:1px solid var(--line)}
+#geohurt{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 45%,rgba(255,40,40,.55) 100%)}
+body.geomode #ticker{left:50%;right:auto;transform:translateX(-50%);width:min(430px,calc(100vw - 480px));top:12px}
+@media (max-height:520px){#geo-map{width:120px;height:86px}body.geomode #ticker{width:calc(100vw - 340px);min-width:140px}}
+.sthead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 16px ui-monospace,monospace;color:#10202f;flex:none;border:2px solid rgba(255,255,255,.35)}
+.sthead h2{margin:0;color:var(--amber);font-size:15px}.sthead small{display:block;text-align:left;margin:0 0 2px}
+#chapters .act:disabled{opacity:.45}
+@media (max-height:520px){.av{width:38px;height:38px;font-size:13px}#st-text{font-size:12px;min-height:52px}}
+@media (max-height:520px){body.uipmode #ticker,body.geomode #ticker{left:214px;transform:none;width:calc(100vw - 214px - 150px);min-width:130px}.msg{font-size:10px;padding:3px 7px}}
+@media (max-height:520px){#menu .panel{padding:10px 14px}#menu h3{margin:8px 0 4px}#menu .sub{display:none}#menu .logo{display:none}}
