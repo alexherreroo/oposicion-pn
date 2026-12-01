@@ -1,0 +1,4 @@
+{
+  "nota": "Cola de Reels nuevos de OpoMapas. Se publica el primero cuya 'clave' no aparezca en ninguna caption de Instagram. Si no queda ninguno, no se publica nada (sin reciclar).",
+  "reels": []
+}
