@@ -204,11 +204,14 @@ const R3D = {
       const walk = b.type === 'parque' ? '#17402f' : b.type === 'plaza' ? '#34506f' : '#2a3e58';
       ch.flat.box(b.x * S, 0, b.y * S, b.w * S, 0.18, b.h * S, walk);
       for (const q of b.bld) {
-        const H = q.label ? 13 : 9 + q.seed * 30;
-        if (q.label) col.set('#6f94ee'); else col.setHSL(0.58 + (q.seed - 0.5) * 0.07, 0.2 + q.seed * 0.18, 0.5 + q.seed * 0.18);
-        ch.bld.box(q.x * S, 0.18, q.y * S, q.w * S, H, q.h * S, col, true);
-        if (!q.label && q.seed > 0.55) ch.flat.box((q.x + q.w * 0.3) * S, 0.18 + H, (q.y + q.h * 0.3) * S, 2.4, 1.2, 2.4, '#44566f');
+        const H = q.H || (q.label ? 13 : 9 + q.seed * 30);
+        if (q.col) col.set(q.col); else if (q.label) col.set('#6f94ee'); else col.setHSL(0.58 + (q.seed - 0.5) * 0.07, 0.2 + q.seed * 0.18, 0.5 + q.seed * 0.18);
+        (q.notex ? ch.flat : ch.bld).box(q.x * S, 0.18, q.y * S, q.w * S, H, q.h * S, col, !q.notex);
+        if (!q.label && !q.col && q.seed > 0.55) ch.flat.box((q.x + q.w * 0.3) * S, 0.18 + H, (q.y + q.h * 0.3) * S, 2.4, 1.2, 2.4, '#44566f');
       }
+      for (const d of b.decals) ch.flat.flat(d.x * S, d.y * S, d.w * S, d.h * S, 0.2, d.col);
+      for (const p of b.props) ch.flat.box(p.x * S, 0.18 + p.z0, p.y * S, Math.max(0.12, p.w * S), p.H, Math.max(0.12, p.h * S), p.col);
+      if (b.sign) { const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(b.sign.text, b.sign.col, '#fff', 320, 80, 'bold 36px monospace'), fog: false })); sg.scale.set(11, 2.8, 1); sg.position.set((b.x + b.w / 2) * S, b.sign.y, (b.y + b.h * 0.5) * S); sc.add(sg); }
       for (const t of b.trees) { ch.flat.box(t.x * S - 0.15, 0.18, t.y * S - 0.15, 0.3, 2.2, 0.3, '#5a3d28'); ch.flat.box(t.x * S - t.r * 0.14, 2.4, t.y * S - t.r * 0.14, t.r * 0.28, t.r * 0.26, t.r * 0.28, '#2f8f5e'); }
       if (b.type === 'edificio') for (const [tx, ty] of [[b.x + 7, b.y + 7], [b.x + b.w - 7, b.y + 7], [b.x + 7, b.y + b.h - 7], [b.x + b.w - 7, b.y + b.h - 7]]) if (rand() < 0.4) {
         ch.flat.box(tx * S - 0.12, 0.18, ty * S - 0.12, 0.24, 1.8, 0.24, '#5a3d28'); ch.flat.box(tx * S - 0.9, 1.9, ty * S - 0.9, 1.8, 1.7, 1.8, '#2f8f5e');
@@ -427,6 +430,7 @@ const R3D = {
     cam.position.x += (dx - cam.position.x) * k; cam.position.y += (h - cam.position.y) * k; cam.position.z += (dz - cam.position.z) * k;
     if (this.shake > 0) { cam.position.x += (Math.random() - 0.5) * this.shake; cam.position.y += (Math.random() - 0.5) * this.shake * 0.6; this.shake = Math.max(0, this.shake - dt * 2.2); }
     cam.lookAt(tx + Math.cos(this.yaw) * lead, 1.5, tz + Math.sin(this.yaw) * lead);
+    if (this.debugCam) { const d = this.debugCam; cam.position.set(d[0], d[1], d[2]); cam.lookAt(d[3], d[4], d[5]); }
     const fov = inCar ? 62 + clamp(Math.abs(car.v) / 330, 0, 1) * 16 : 62;
     if (Math.abs(cam.fov - fov) > 0.2) { cam.fov += (fov - cam.fov) * 0.1; cam.updateProjectionMatrix(); }
   },

@@ -152,3 +152,12 @@ Además de identidad, riña y persecución: **accidente de tráfico**, **violenc
 - **Pasos de cebra** y líneas de detención en cada cruce. Los coches circulan por su carril (circulación por la derecha) y frenan ante peatones en el paso.
 - **Peatones** que caminan por las aceras siguiendo las esquinas de las manzanas, esperan en el bordillo y solo cruzan por el paso con su verde y con tiempo suficiente. Hay variedad de estatura, mochilas y gorros.
 - **Preferencia de la sirena:** con la sirena puesta, los vehículos cercanos se apartan a la derecha y se detienen hasta que pasas (salvo los que ya están dentro del cruce, que lo despejan). Los vehículos en fuga ignoran semáforos y cesiones.
+
+## 16. Lugares de la ciudad
+
+Además de parques, la plaza y la comisaría, el mapa tiene doce lugares con aspecto propio, marcados con colores en el minimapa y con un cartel en 3D:
+- **Hospital** (cruz roja, ambulancias): al entrar en su zona, el agente recupera salud.
+- **Gasolinera** (marquesina y surtidores): al entrar con el coche, se repara el vehículo.
+- **Colegio** (pista con canastas), **mercadillo** (puestos con toldos de colores), **supermercado** (aparcamiento con coches), **estadio** (con césped, porterías y entrada), **parque de bomberos** (camiones), **iglesia** (con torre), **ayuntamiento** (columnas y bandera), **obras** (valla, grúa y materiales), **polideportivo** (pista) y **estación de autobuses** (marquesina y autobuses).
+- Los avisos pueden ocurrir en estos lugares: alarma en el supermercado o la gasolinera, persona desorientada junto a la iglesia o el colegio, persona ebria en la estación o el estadio, ruidos en el polideportivo, accidente junto a la gasolinera o las obras. El título del aviso indica el lugar.
+- Al entrar en un lugar aparece un aviso con su nombre.

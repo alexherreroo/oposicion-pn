@@ -75,8 +75,8 @@ const CASES = {
     ],
   },
   alarma: {
-    title: 'Alarma en una joyería', prio: 'media', mult: 1.1, spawn: 'spot',
-    text: 'Salta la alarma de una joyería. La persiana parece forzada.',
+    title: 'Alarma en un comercio', prio: 'media', mult: 1.1, spawn: 'spot',
+    text: 'Salta la alarma de un comercio. La persiana parece forzada.',
     steps: [
       () => ({ q: 'La persiana está levantada a medias y hay luz dentro.', opts: [
         { l: 'Pedir refuerzos y asegurar el perímetro antes de entrar', lv: 0, sc: 15, m: 2, say: 'Prudencia: no se entra solo en un posible robo.' },

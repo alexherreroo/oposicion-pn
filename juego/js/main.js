@@ -57,7 +57,7 @@ function setTouch(mode) {
 function goFull() { try { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !document.fullscreenElement) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } } catch (e) { /* no disponible */ } }
 
 function newGame(opts = {}) {
-  G.clearMsgs();
+  G.clearMsgs(); G.placeSeen = {}; G.curBlock = null;
   G.story = opts.story ? { need: opts.need || 3, done: 0, failed: 0, sum: 0 } : null; G.onClose = null;
   Sfx.init(); goFull(); G.scene = 'patrol'; $('uip').classList.add('hidden'); setTouch('patrol');
   const sp = World.spawn;
@@ -111,6 +111,8 @@ function spawnCall() {
   } else {
     let pt = null;
     for (let n = 0; n < 30; n++) { pt = World.sidewalkPoint(G.p, 500, 1600); if (apart(pt)) break; }
+    const PL = { alarma: ['supermercado', 'gasolinera'], perdido: ['iglesia', 'colegio', 'mercado'], ebrio: ['estacion', 'estadio', 'mercado'], ruidos: ['polideportivo', 'colegio'], accidente: ['gasolinera', 'obras', 'supermercado'], identidad: ['estacion', 'mercado', 'supermercado'] };
+    if (PL[type] && chance(0.7)) { const bl = World.placeBlocks(PL[type]); if (bl.length) { const pb = pick(bl); if (G.calls.every((o) => dist(o, World.frontPoint(pb)) > 300)) { pt = World.frontPoint(pb); call.place = pb.name; call.title += ` · ${pb.name}`; } } }
     call.x = pt.x; call.y = pt.y;
     const sp = isCase ? CASES[type].spawn : 'ped';
     if (isCase && sp === 'spot') { /* sin personas: se atiende en el lugar */ }
@@ -118,7 +120,7 @@ function spawnCall() {
       const a = makePed(pt.x, pt.y, 'civil'); a.keep = true; a.state = 'stand'; call.npcs.push(a); G.peds.push(a);
       if (sp === 'two') { const b2 = makePed(pt.x + 14, pt.y + 6, 'civil'); b2.keep = true; b2.state = 'stand'; call.npcs.push(b2); G.peds.push(b2); }
       if (sp === 'car') {
-        const car = makeTraffic(); car.x = pt.x + (Math.random() < 0.5 ? 40 : -40); car.y = pt.y + 30; car.stopped = true; car.static = true; car.v = 0; car.vmax = 0; car.color = '#c0392b'; car.a = rnd(0, TAU); call.car = car; G.traffic.push(car);
+        const car = makeTraffic(); car.x = pt.x + (Math.random() < 0.5 ? 40 : -40); car.y = pt.y + (call.place ? -40 : 30); car.stopped = true; car.static = true; car.v = 0; car.vmax = 0; car.color = '#c0392b'; car.a = rnd(0, TAU); call.car = car; G.traffic.push(car);
       }
     } else {
     const a = makePed(pt.x, pt.y, 'sospechoso'); a.s = call.s; a.keep = true; a.state = type === 'altercado' ? 'fight' : 'stand';
@@ -131,6 +133,18 @@ function spawnCall() {
   if (!G.calls.some((x) => x.id === G.sel)) G.sel = call.id;
   Sfx.radio();
   G.msg(`CENTRAL [${PRIO[prio].txt}]: ${call.title}. ${call.text}`, 'radio');
+}
+
+/* Lugares con utilidad: el hospital cura al agente y la gasolinera repara el coche. */
+function updateZones(dt) {
+  const pos = G.p.inCar ? G.car : G.p, b = World.blockAt(pos.x, pos.y);
+  if (b !== G.curBlock) { G.curBlock = b; if (b && b.name && (G.placeSeen[b.name] || -999) < G.t - 90) { G.placeSeen[b.name] = G.t; G.msg('Lugar: ' + b.name, 'radio'); } }
+  for (const z of World.zones) {
+    const inside = (e) => e.x >= z.x && e.x <= z.x + z.w && e.y >= z.y && e.y <= z.y + z.h;
+    if (z.kind === 'heal' && inside(pos) && G.p.hp < 100) { G.p.hp = Math.min(100, G.p.hp + 22 * dt); if (!z.on) { z.on = true; G.msg(z.text, 'ok'); } }
+    else if (z.kind === 'repair' && inside(G.car) && G.car.hp < 100) { G.car.hp = Math.min(100, G.car.hp + 22 * dt); if (!z.on) { z.on = true; G.msg(z.text, 'ok'); } }
+    else if (!(z.kind === 'heal' ? G.p.hp < 100 && inside(pos) : G.car.hp < 100 && inside(G.car))) z.on = false;
+  }
 }
 
 function selCall() { return G.calls.find((c) => c.id === G.sel) || G.calls[0] || null; }
@@ -301,7 +315,7 @@ function update(dt) {
   G.peds = G.peds.filter((q) => !q.remove && !(q.state === 'down' && q.ttl <= 0));
   while (G.peds.length < 130) { let q = makeNavPed(); for (let t = 0; t < 10 && dist(q, p) < 700; t++) q = makeNavPed(); G.peds.push(q); }
 
-  updateCalls(dt);
+  updateCalls(dt); updateZones(dt);
 
   // vehículo destrozado
   if (car.hp <= 0 && !G.carWreck) { G.carWreck = true; }
