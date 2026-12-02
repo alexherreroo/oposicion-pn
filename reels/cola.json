@@ -1,4 +1,68 @@
 {
-  "nota": "Cola de Reels nuevos de OpoMapas. Se publica el primero cuya 'clave' no aparezca en ninguna caption de Instagram. Si no queda ninguno, no se publica nada (sin reciclar).",
-  "reels": []
+ "nota": "Cola de Reels nuevos. Franja 14 = serie Reto OpoTrampa (en orden). Franja 20 = sueltos, ordenados por prioridad de venta. Nunca se recicla.",
+ "reels": [
+  {
+   "franja": "14",
+   "archivo": "reto-dia-01-pn-detencion.mp4",
+   "clave": "Reto OpoTrampa · Día 1",
+   "caption": "🔥 Reto OpoTrampa · Día 1/14 (Policía Nacional)\n\n¿Plazo máximo de la detención preventiva? Ojo, que esta tiene trampa ⚠️ Responde en comentarios antes de ver la solución 👇\n\nSígueme: mañana, Día 2.\n\n🎁 12 mapas gratis en el enlace de la bio.\n\n#PoliciaNacional #RetoOpoTrampa #LECrim #Oposiciones #Opositores #EscalaBasica",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/reto-dia-01-pn-detencion.mp4"
+  },
+  {
+   "franja": "14",
+   "archivo": "reto-dia-02-gc-valores-superiores.mp4",
+   "clave": "Reto OpoTrampa · Día 2",
+   "caption": "🔥 Reto OpoTrampa · Día 2/14 (Guardia Civil)\n\n¿Cuál NO es valor superior del artículo 1.1 de la Constitución? Fácil… ¿o no? 🤔 Déjalo en comentarios 👇\n\nSígueme: mañana, Día 3.\n\n🎁 12 mapas gratis de Guardia Civil en el enlace de la bio.\n\n#GuardiaCivil #RetoOpoTrampa #Constitucion #Oposiciones #CabosYGuardias #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/reto-dia-02-gc-valores-superiores.mp4"
+  },
+  {
+   "franja": "20",
+   "archivo": "planificador-oferta-999.mp4",
+   "clave": "Excel infinito",
+   "caption": "Adiós al Excel infinito 📊 El Planificador OpoMapas te dice cada día qué toca y te monta la semana en un clic.\n\n✅ Los 45 temas y tus vueltas\n✅ Repasos automáticos y horas de estudio\n✅ Pruebas físicas con nota\n\n💸 Oferta de lanzamiento: 9,99 € pago único, sin suscripciones. Prueba 3 días gratis, sin tarjeta.\n\n👉 app.opomapas.com (enlace en la bio)\n\n#PoliciaNacional #GuardiaCivil #Oposiciones #Opositores #PlanDeEstudio",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/planificador-oferta-999.mp4"
+  },
+  {
+   "franja": "20",
+   "archivo": "gc-12-mapas-gratis.mp4",
+   "clave": "12 mapas gratis del temario de Guardia Civil",
+   "caption": "🎁 12 mapas gratis del temario de Guardia Civil: uno de cada tema, del 1 al 12.\n\nCada mapa en una página: el artículo, la trampa y cómo cae en el test. PDF al instante.\n\n👉 Déjanos tu correo en opomapas.com (enlace en la bio) y te llegan ya.\n\n#GuardiaCivil #OposicionesGuardiaCivil #CabosYGuardias #Opositores #MapasMentales",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/gc-12-mapas-gratis.mp4"
+  },
+  {
+   "franja": "20",
+   "archivo": "trampa-pn-victimas-indirectas.mp4",
+   "clave": "víctimas indirectas",
+   "caption": "⚠️ Pregunta trampa (Policía Nacional): si un delito causa la muerte, ¿quiénes son víctimas indirectas según la Ley 4/2015?\n\n¿a, b o c? Comenta tu respuesta 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#PoliciaNacional #EstatutoDeLaVictima #TestPoliciaNacional #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-pn-victimas-indirectas.mp4"
+  },
+  {
+   "franja": "20",
+   "archivo": "trampa-gc-habeas-corpus.mp4",
+   "clave": "resolver el habeas corpus",
+   "caption": "⚠️ Pregunta trampa (Guardia Civil): ¿en qué plazo debe el juez resolver el habeas corpus?\n\n12, 24 o 48 horas. ¿Cuál dices? 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#GuardiaCivil #HabeasCorpus #TestGuardiaCivil #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-gc-habeas-corpus.mp4"
+  },
+  {
+   "franja": "20",
+   "archivo": "trampa-pn-trafico-drogas.mp4",
+   "clave": "grave daño a la salud",
+   "caption": "⚠️ Pregunta trampa (Policía Nacional): ¿qué pena tiene el tráfico de sustancias que causan grave daño a la salud? (art. 368 CP)\n\nResponde antes de ver la solución 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#PoliciaNacional #CodigoPenal #TestPoliciaNacional #Oposiciones #EscalaBasica",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-pn-trafico-drogas.mp4"
+  },
+  {
+   "franja": "20",
+   "archivo": "trampa-gc-carta-onu.mp4",
+   "clave": "Carta de las Naciones Unidas",
+   "caption": "⚠️ Pregunta trampa (Guardia Civil): ¿cuántos órganos principales establece la Carta de las Naciones Unidas?\n\n¿4, 5 o 6? Comenta 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#GuardiaCivil #ONU #TestGuardiaCivil #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-gc-carta-onu.mp4"
+  },
+  {
+   "franja": "20",
+   "archivo": "trampa-pn-ciudadano-ue.mp4",
+   "clave": "por menos de tres meses",
+   "caption": "⚠️ Pregunta trampa (Policía Nacional): un ciudadano de la UE entra en España por menos de tres meses. ¿Qué le basta?\n\nPasaporte o DNI, visado y seguro, o tarjeta de residencia. ¿Cuál? 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#PoliciaNacional #Extranjeria #TestPoliciaNacional #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-pn-ciudadano-ue.mp4"
+  }
+ ]
 }
