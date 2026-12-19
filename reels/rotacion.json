@@ -1,0 +1,96 @@
+{
+ "nota": "Rotación fija de los 15 Reels con más visualizaciones (datos al 17/12). Se usa cuando Windsor no deja leer datos. Turno n = (días desde 2026-12-19)*2 + (0 a las 14:22, 1 a las 20:24); vídeo = reels[(n-1) % 15].",
+ "inicio": "2026-12-19",
+ "reels": [
+  {
+   "archivo": "corto-mapas-policia-nacional.mp4",
+   "clave": "pregunta lo que confundes",
+   "caption": "El examen no pregunta lo que lees: pregunta lo que confundes. 🧠\n\nCada mapa de OpoMapas, en una página: los datos clave con su artículo, el concepto clave, la trampa del examen y cómo cae en el test.\n\n🎁 12 mapas gratis en el enlace de la bio.\n\n#PoliciaNacional #OposicionesPoliciaNacional #EscalaBasica #MapasMentales #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-mapas-policia-nacional.mp4"
+  },
+  {
+   "archivo": "corto-prueba-de-nivel.mp4",
+   "clave": "¿cuánto sabes de constitución?",
+   "caption": "¿Cuánto sabes de Constitución? Compruébalo en 3 minutos ⏱️\n\nPrueba de nivel gratis y sin registro: 10 preguntas de las que más caen en Policía Nacional y Guardia Civil, con la solución al momento y tu nota al final.\n\n👉 Enlace en la bio\n\n#Oposiciones #PoliciaNacional #GuardiaCivil #Constitucion #TestGratis",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-prueba-de-nivel.mp4"
+  },
+  {
+   "archivo": "corto-quiz-3-guardia-civil.mp4",
+   "clave": "el terrorismo se considera delito político",
+   "caption": "En la extradición, ¿el terrorismo se considera delito político? ⚖️\n\nSí, no, o solo si lo dice un tratado. Responde antes de verla 👇\n\n🎁 12 mapas gratis de Guardia Civil en el enlace de la bio.\n\n#GuardiaCivil #Constitucion #TestGuardiaCivil #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-quiz-3-guardia-civil.mp4"
+  },
+  {
+   "archivo": "corto-quiz-1-guardia-civil.mp4",
+   "clave": "sufragio pasivo en las elecciones",
+   "caption": "¿Te la sabes? Los extranjeros pueden tener sufragio pasivo en las elecciones… 🗳️\n\n¿Generales, autonómicas o municipales? Responde en comentarios 👇\n\n🎁 12 mapas gratis de Guardia Civil en el enlace de la bio.\n\n#GuardiaCivil #Constitucion #TestGuardiaCivil #Oposiciones #CabosYGuardias #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-quiz-1-guardia-civil.mp4"
+  },
+  {
+   "archivo": "trampa-pn-ciudadano-ue.mp4",
+   "clave": "por menos de tres meses",
+   "caption": "⚠️ Pregunta trampa (Policía Nacional): un ciudadano de la UE entra en España por menos de tres meses. ¿Qué le basta?\n\nPasaporte o DNI, visado y seguro, o tarjeta de residencia. ¿Cuál? 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#PoliciaNacional #Extranjeria #TestPoliciaNacional #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-pn-ciudadano-ue.mp4"
+  },
+  {
+   "archivo": "corto-trampa-1-policia-nacional.mp4",
+   "clave": "faltar al respeto a un agente, ¿es leve o grave?",
+   "caption": "⚠️ Trampa de examen: faltar al respeto a un agente, ¿es leve o grave?\n\nEs LEVE (art. 37.4). La desobediencia y negarse a identificarse son GRAVES (art. 36.6). Guárdalo 📌\n\nCada mapa de OpoMapas trae su trampa marcada. 12 mapas gratis en el enlace de la bio.\n\n#PoliciaNacional #SeguridadCiudadana #TrampasExamen #Opositores #EscalaBasica #Oposiciones",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-trampa-1-policia-nacional.mp4"
+  },
+  {
+   "archivo": "corto-trampa-2-policia-nacional.mp4",
+   "clave": "prescriben a los 2 años",
+   "caption": "⚠️ Trampa: las infracciones muy graves prescriben a los 2 años… pero sus sanciones, a los 3.\n\n¿Lo tenías claro? Guárdalo para repasar 📌\n\n🎁 12 mapas gratis en el enlace de la bio.\n\n#PoliciaNacional #SeguridadCiudadana #TrampasExamen #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-trampa-2-policia-nacional.mp4"
+  },
+  {
+   "archivo": "trampa-gc-carta-onu.mp4",
+   "clave": "Carta de las Naciones Unidas",
+   "caption": "⚠️ Pregunta trampa (Guardia Civil): ¿cuántos órganos principales establece la Carta de las Naciones Unidas?\n\n¿4, 5 o 6? Comenta 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#GuardiaCivil #ONU #TestGuardiaCivil #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-gc-carta-onu.mp4"
+  },
+  {
+   "archivo": "trampa-gc-habeas-corpus.mp4",
+   "clave": "resolver el habeas corpus",
+   "caption": "⚠️ Pregunta trampa (Guardia Civil): ¿en qué plazo debe el juez resolver el habeas corpus?\n\n12, 24 o 48 horas. ¿Cuál dices? 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#GuardiaCivil #HabeasCorpus #TestGuardiaCivil #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-gc-habeas-corpus.mp4"
+  },
+  {
+   "archivo": "trampa-pn-victimas-indirectas.mp4",
+   "clave": "víctimas indirectas",
+   "caption": "⚠️ Pregunta trampa (Policía Nacional): si un delito causa la muerte, ¿quiénes son víctimas indirectas según la Ley 4/2015?\n\n¿a, b o c? Comenta tu respuesta 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#PoliciaNacional #EstatutoDeLaVictima #TestPoliciaNacional #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-pn-victimas-indirectas.mp4"
+  },
+  {
+   "archivo": "corto-quiz-1-policia-nacional.mp4",
+   "clave": "las infracciones leves de la ley de seguridad ciudadana",
+   "caption": "¿Te la sabes? 👀 Las infracciones leves de la Ley de Seguridad Ciudadana se sancionan con multa de… 🤔\n\nResponde en comentarios antes de ver la solución 👇\n\n¿Quieres más? Haz el simulacro gratis de 20 preguntas en opomapas.com (enlace en la bio).\nMaterial de estudio no oficial, basado en el BOE.\n\n#PoliciaNacional #TestPoliciaNacional #SeguridadCiudadana #Oposiciones #Opositores #EscalaBasica",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-quiz-1-policia-nacional.mp4"
+  },
+  {
+   "archivo": "trampa-pn-trafico-drogas.mp4",
+   "clave": "grave daño a la salud",
+   "caption": "⚠️ Pregunta trampa (Policía Nacional): ¿qué pena tiene el tráfico de sustancias que causan grave daño a la salud? (art. 368 CP)\n\nResponde antes de ver la solución 👇\n\n📝 Tests gratis cada día en el enlace de la bio.\n\n#PoliciaNacional #CodigoPenal #TestPoliciaNacional #Oposiciones #EscalaBasica",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/claude/loving-cori-wv9mnp/reels/trampa-pn-trafico-drogas.mp4"
+  },
+  {
+   "archivo": "corto-quiz-3-policia-nacional.mp4",
+   "clave": "prohíbe la detención arbitraria",
+   "caption": "¿Qué artículo de la Declaración Universal prohíbe la detención arbitraria? 🌍\n\n¿El 3, el 5 o el 9? Déjalo en comentarios 👇\n\nMás preguntas como esta en el enlace de la bio.\n\n#PoliciaNacional #DerechosHumanos #DUDH #Oposiciones #Opositores",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-quiz-3-policia-nacional.mp4"
+  },
+  {
+   "archivo": "corto-quiz-2-policia-nacional.mp4",
+   "clave": "acceso ilícito a un sistema de información",
+   "caption": "¿Qué pena tiene el acceso ilícito a un sistema de información? 💻🔒\n\na) 3 meses a 1 año · b) 6 meses a 2 años · c) 1 a 4 años. ¿Cuál dices? 👇\n\nSimulacro gratis de 20 preguntas en el enlace de la bio.\n\n#PoliciaNacional #CodigoPenal #TestOposiciones #Opositores #EscalaBasica",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-quiz-2-policia-nacional.mp4"
+  },
+  {
+   "archivo": "corto-planificador-hoy-que-toca.mp4",
+   "clave": "¿hoy qué toca?",
+   "caption": "45 temas, 3 vueltas, 1 examen… y cada mañana la misma pregunta: ¿hoy qué toca? 🤯\n\nEl Planificador OpoMapas te dice qué avanzar, qué repasar y si vas bien de ritmo para llegar al examen. Para Policía Nacional y Guardia Civil.\n\n✅ 3 días gratis, sin tarjeta\n✅ Después, 9,99 € para siempre. Sin suscripciones\n\n👉 app.opomapas.com (enlace en la bio)\n\n#PoliciaNacional #OposicionesPoliciaNacional #GuardiaCivil #EscalaBasica #Opositores #Oposiciones #PlanDeEstudio",
+   "url": "https://raw.githubusercontent.com/alexherreroo/oposicion-pn/afd216cdb381b5f0653c6277bc66d3cdd1a28934/video/cortos/corto-planificador-hoy-que-toca.mp4"
+  }
+ ]
+}
